@@ -2,7 +2,7 @@ import { useProgress } from "@react-three/drei";
 import { useState } from "react";
 import { LoaderField } from "./LoaderField";
 
-export function SceneProgress() {
+export function SceneProgress({ onEnter }: { onEnter: () => void }) {
   const { active, progress } = useProgress();
   const [visible, setVisible] = useState(true);
   const percent = Math.max(0, Math.min(100, Math.round(progress)));
@@ -20,7 +20,10 @@ export function SceneProgress() {
         <button
           className="loader-field__enter"
           type="button"
-          onClick={() => setVisible(false)}
+          onClick={() => {
+            setVisible(false);
+            onEnter();
+          }}
           onPointerMove={(event) => {
             const rect = event.currentTarget.getBoundingClientRect();
             const x = ((event.clientX - rect.left) / rect.width) * 100;

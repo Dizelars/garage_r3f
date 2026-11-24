@@ -17,7 +17,10 @@ import { PointPlacerPanel } from "./points/PointPlacer";
 import { CameraRig } from "./camera/CameraRig";
 import { CameraDebug } from "./camera/CameraDebug";
 import { TheatreCameraRig } from "./camera/TheatreCameraRig";
+import { LockedControlsUpdate } from "./camera/LockedControlsUpdate";
 import { sceneControls } from "./camera/sceneControls";
+import { IntroSequence } from "./intro/IntroSequence";
+import type { IntroPhase } from "./intro/introPlayback";
 import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
 import {
   fromInterestPoints,
@@ -39,6 +42,8 @@ type GarageSceneProps = {
   sceneScaled: boolean;
   animationPlaying: boolean;
   lightsOn: boolean;
+  introPhase: IntroPhase;
+  onIntroEnd: () => void;
 };
 
 function ResponsiveDistance({ minDistance }: { minDistance: number }) {
@@ -59,8 +64,17 @@ function ResponsiveDistance({ minDistance }: { minDistance: number }) {
   return null;
 }
 
-export function GarageScene({ config, interiorOpen, sceneScaled, animationPlaying, lightsOn }: GarageSceneProps) {
+export function GarageScene({
+  config,
+  interiorOpen,
+  sceneScaled,
+  animationPlaying,
+  lightsOn,
+  introPhase,
+  onIntroEnd,
+}: GarageSceneProps) {
   const initialCamera = getCameraSettings(window.innerWidth);
+  const introDone = introPhase === "done";
   const [placing, setPlacing] = useState(false);
   const [drafts, setDrafts] = useState<PlacedPoint[]>(() => (
     import.meta.env.DEV ? readPlacedPoints(config.modelUrl) : []
@@ -144,10 +158,12 @@ export function GarageScene({ config, interiorOpen, sceneScaled, animationPlayin
           makeDefault
           smoothTime={0.5}
         />
+        <LockedControlsUpdate />
         <ResponsiveDistance minDistance={config.minDistance ?? 0} />
-        <CameraRig interactive={!interiorOpen} />
+        <CameraRig interactive={introDone && !interiorOpen} />
         {/* {import.meta.env.DEV ? <CameraDebug /> : null} */}
-        {import.meta.env.DEV ? <TheatreCameraRig /> : null}
+        <TheatreCameraRig />
+        <IntroSequence playing={introPhase === "playing"} onEnd={onIntroEnd} />
         {/* {config.floor ? <ConcreteFloor floor={config.floor} /> : null}
         {config.reflection ? <DockReflection reflection={config.reflection} /> : null} */}
         <SceneEnvironment config={config} lightsOn={lightsOn} />
@@ -157,7 +173,7 @@ export function GarageScene({ config, interiorOpen, sceneScaled, animationPlayin
           <VehicleModel
             config={config}
             animationPlaying={animationPlaying}
-            showInterestPoints={!interiorOpen}
+            showInterestPoints={introDone && !interiorOpen}
             placing={placingActive}
             drafts={drafts}
             editingKey={editingKey}

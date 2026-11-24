@@ -3,9 +3,10 @@ import type { ISheet } from "@theatre/core";
 import type { CameraControls } from "@react-three/drei";
 import type { CameraShot } from "entities/model/types";
 import { Vector3 } from "three";
+import { garageProjectState } from "../theatre/projectState";
 
 const projectName = "garage";
-const sheetName = "Scene";
+export const sheetName = "Scene";
 
 export const cameraKey = "camera";
 export const cameraTargetKey = "cameraTarget";
@@ -19,7 +20,7 @@ let projectSheet: ISheet | null = null;
 
 export function getCameraSheet(): ISheet {
   if (!projectSheet) {
-    projectSheet = getProject(projectName).sheet(sheetName);
+    projectSheet = getProject(projectName, { state: garageProjectState }).sheet(sheetName);
   }
   return projectSheet;
 }

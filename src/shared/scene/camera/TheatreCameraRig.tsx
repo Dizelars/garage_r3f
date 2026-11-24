@@ -5,6 +5,7 @@ import { editable as e, useCurrentSheet } from "@theatre/r3f";
 import { onChange } from "@theatre/core";
 import { Vector3, type Mesh } from "three";
 import { getCameraSettings } from "./camera";
+import { cameraDriverPriority } from "./sceneControls";
 
 const initialTarget: [number, number, number] = [0, 0.75, 0];
 
@@ -56,7 +57,7 @@ export function TheatreCameraRig() {
       target.position.z,
       false,
     );
-  });
+  }, cameraDriverPriority);
 
   const initialCamera = getCameraSettings(window.innerWidth);
 

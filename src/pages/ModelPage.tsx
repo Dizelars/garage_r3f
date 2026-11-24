@@ -10,6 +10,7 @@ import { InteriorButton, TechSpec } from "features/specs/TechSpec";
 import { AnimationButton } from "features/scene/AnimationButton";
 import { LightButton } from "features/scene/LightButton";
 import { GarageScene } from "shared/scene/GarageScene";
+import type { IntroPhase } from "shared/scene/intro/introPlayback";
 
 const interiorClassById: Record<string, string> = {
   pickup: "garage_pickup",
@@ -48,6 +49,7 @@ export function ModelPage({ page }: ModelPageProps) {
   const [interiorLabel, setInteriorLabel] = useState(page.interior?.enterLabel ?? "");
   const [animationPlaying, setAnimationPlaying] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("waiting");
   const [interiorClassOn, setInteriorClassOn] = useState(false);
   const [activeSlide, setActiveSlide] = useState(() => {
     const index = page.gallery.findIndex((slide) => slide.active);
@@ -164,7 +166,7 @@ export function ModelPage({ page }: ModelPageProps) {
 
   return (
     <>
-      <SceneProgress />
+      <SceneProgress onEnter={() => setIntroPhase("playing")} />
       {/* <ModelHeader backHref={page.backHref} /> */}
       {/* <TechSpec
         title={page.title}
@@ -202,7 +204,7 @@ export function ModelPage({ page }: ModelPageProps) {
       ) : null} */}
       <LightButton
         enabled={lightsOn}
-        hidden={chromeHidden}
+        hidden={chromeHidden || introPhase !== "done"}
         onClick={() => setLightsOn((value) => !value)}
       />
       <GarageScene
@@ -211,6 +213,8 @@ export function ModelPage({ page }: ModelPageProps) {
         sceneScaled={sceneScaled}
         animationPlaying={animationPlaying && !interiorOpen}
         lightsOn={lightsOn}
+        introPhase={introPhase}
+        onIntroEnd={() => setIntroPhase("done")}
       />
       {/* <div id="overlay" className={overlayActive ? "active" : undefined} /> */}
       {/* <ArButton arSrc={page.arSrc} qrSrc={page.qrSrc} />
