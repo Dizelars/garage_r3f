@@ -4,12 +4,12 @@ import CameraControlsImpl from "camera-controls";
 import type { CameraControls } from "@react-three/drei";
 import { Vector3 } from "three";
 import type { CameraLock } from "entities/model/types";
+import { closestAzimuth } from "./azimuth";
 import { subscribeCameraFocus, type CameraEvent } from "./cameraFocus";
 import { collectBlockers, planCameraPath } from "./cameraPath";
 import { sceneControls } from "./sceneControls";
 
 const { ACTION } = CameraControlsImpl;
-const fullTurn = Math.PI * 2;
 
 type OrbitAngles = {
   theta: number;
@@ -19,11 +19,6 @@ type AngleControls = CameraControls & {
   _spherical: OrbitAngles;
   _sphericalEnd: OrbitAngles;
 };
-
-function closestAzimuth(current: number, next: number): number {
-  const turn = (((next - current + Math.PI) % fullTurn) + fullTurn) % fullTurn - Math.PI;
-  return current + turn;
-}
 
 function keepShortAzimuth(controls: CameraControls): void {
   const orbit = controls as AngleControls;
