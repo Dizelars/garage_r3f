@@ -4,13 +4,15 @@ import type { ModelPageData } from "entities/model/types";
 import { ArButton } from "features/ar/ArButton";
 import { FleetGallery } from "features/gallery/FleetGallery";
 import { ModelHeader } from "features/header/ModelHeader";
-import { SceneProgress } from "features/loader/SceneProgress";
 import { Panorama } from "features/panorama/Panorama";
 import { InteriorButton, TechSpec } from "features/specs/TechSpec";
 import { AnimationButton } from "features/scene/AnimationButton";
 import { LightButton } from "features/scene/LightButton";
+import { ModelLoader } from "features/loader/ModelLoader";
 import { GarageScene } from "shared/scene/GarageScene";
 import type { IntroPhase } from "shared/scene/intro/introPlayback";
+
+const loaderTitle = "Гараж ЦОДД";
 
 const interiorClassById: Record<string, string> = {
   pickup: "garage_pickup",
@@ -166,7 +168,7 @@ export function ModelPage({ page }: ModelPageProps) {
 
   return (
     <>
-      <SceneProgress onEnter={() => setIntroPhase("playing")} />
+      <ModelLoader title={loaderTitle} onEnter={() => setIntroPhase("playing")} />
       {/* <ModelHeader backHref={page.backHref} /> */}
       {/* <TechSpec
         title={page.title}

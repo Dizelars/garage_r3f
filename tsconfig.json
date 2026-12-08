@@ -19,6 +19,7 @@
       "entities/*": ["src/entities/*"],
       "features/*": ["src/features/*"],
       "shared/*": ["src/shared/*"],
+      "components/*": ["src/components/*"],
       "style/*": ["src/style/*"],
       "theatre/*": ["static/theatre/*"],
       "swiper/css": ["src/types/css-side-effect.d.ts"],

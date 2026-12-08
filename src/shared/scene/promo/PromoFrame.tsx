@@ -17,6 +17,7 @@ import {
   lampWidthRatio,
   type FrameSize,
 } from "./promoFrameConfig";
+import { PosterFocusContext } from "./posterFocusContext";
 import { usePosterFocus } from "./usePosterFocus";
 
 function isDrag(event: ThreeEvent<MouseEvent>): boolean {
@@ -113,7 +114,9 @@ export function PromoFrame({
         highlighted={highlighted}
         canvasEvents={canvasEvents}
       >
-        {children}
+        <PosterFocusContext.Provider value={focused}>
+          {children}
+        </PosterFocusContext.Provider>
       </PictureFrame>
       {/* Light falloff works in world units, so it is compensated to keep the look scale-independent. */}
       <PictureLight

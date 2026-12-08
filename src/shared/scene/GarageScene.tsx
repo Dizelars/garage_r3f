@@ -26,8 +26,7 @@ import { IntroSequence } from "./intro/IntroSequence";
 import type { IntroPhase } from "./intro/introPlayback";
 // import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
 import { PromoFrame } from "shared/scene/promo/PromoFrame";
-import { FrameTexture } from "shared/scene/promo/FrameTexture";
-import { FluidPastels } from "shared/scene/promo/FluidPastels";
+import { FluidDisplacementPoster } from "shared/scene/promo/FluidDisplacementPoster";
 import {
   fromInterestPoints,
   readPlacedPoints,
@@ -211,8 +210,7 @@ export function GarageScene({
               href={promoPoster.href}
               interactive={introDone && !interiorOpen}
             >
-              <FrameTexture url={promoPoster.texture} />
-              <FluidPastels />
+              <FluidDisplacementPoster url={promoPoster.texture} />
             </PromoFrame>
           </Suspense>
           {config.bloomEnabled && config.glow > 0 ? (

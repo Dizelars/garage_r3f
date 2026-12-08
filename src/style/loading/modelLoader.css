@@ -1,0 +1,110 @@
+.model-loader {
+  --loader-accent: #d2ff61;
+  --loader-inset: clamp(24px, 4vw, 64px);
+
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  background: #0a0a0a;
+  color: #f3fff0;
+  font-family: "MoscowSans", sans-serif;
+  transition: opacity 0.6s ease;
+}
+
+.model-loader--leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.model-loader__backdrop {
+  position: absolute;
+  inset: 0;
+}
+
+/* The <Shader> root; the CLI-managed preset component doesn't forward className. */
+.model-loader__backdrop > * {
+  width: 100%;
+  height: 100%;
+}
+
+.model-loader__panel {
+  position: absolute;
+  top: var(--loader-inset);
+  left: var(--loader-inset);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(20px, 2.5vw, 32px);
+  max-width: calc(100vw - 2 * var(--loader-inset));
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  background: rgba(10, 10, 10, 0.6);
+  backdrop-filter: blur(24px) saturate(0.6);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.model-loader__title {
+  margin: 0;
+  font-size: clamp(28px, 4.5vw, 64px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.model-loader__enter {
+  padding: 16px 48px;
+  border: 1px solid rgba(210, 255, 97, 0.5);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.35);
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.3s ease;
+}
+
+.model-loader__enter:enabled:hover,
+.model-loader__enter:enabled:focus-visible {
+  border-color: var(--loader-accent);
+  background: var(--loader-accent);
+  color: #0a0a0a;
+  outline: none;
+}
+
+.model-loader__enter:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.model-loader__progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.model-loader__progress-fill {
+  height: 100%;
+  background: var(--loader-accent);
+  transform-origin: left center;
+  transition: transform 0.4s ease-out;
+}
+
+.model-loader__percent {
+  position: absolute;
+  right: var(--loader-inset);
+  bottom: 16px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .model-loader,
+  .model-loader__progress-fill {
+    transition-duration: 0.01s;
+  }
+}

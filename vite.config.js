@@ -17,6 +17,7 @@ export default defineConfig({
       entities: src("entities"),
       features: src("features"),
       shared: src("shared"),
+      components: src("components"),
       style: src("style"),
       theatre: fileURLToPath(new URL("./static/theatre", import.meta.url)),
     },
