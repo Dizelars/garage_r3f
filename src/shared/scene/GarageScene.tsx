@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import {
   CameraControls,
+  useGLTF,
   type CameraControls as CameraControlsType,
 } from "@react-three/drei";
 import { SheetProvider } from "@theatre/r3f";
@@ -24,6 +25,7 @@ import { LockedControlsUpdate } from "./camera/LockedControlsUpdate";
 import { sceneControls } from "./camera/sceneControls";
 import { IntroSequence } from "./intro/IntroSequence";
 import type { IntroPhase } from "./intro/introPlayback";
+import { SceneLoadingReporter } from "./loading/SceneLoadingReporter";
 // import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
 import { PromoFrame } from "shared/scene/promo/PromoFrame";
 import { FluidDisplacementPoster } from "shared/scene/promo/FluidDisplacementPoster";
@@ -85,6 +87,8 @@ export function GarageScene({
   introPhase,
   onIntroEnd,
 }: GarageSceneProps) {
+  // Запускает загрузку модели раньше, чем поднимутся Canvas и его Suspense-дерево.
+  useGLTF.preload(config.modelUrl, config.draco);
   const initialCamera = getCameraSettings(window.innerWidth);
   const introDone = introPhase === "done";
   const [placing, setPlacing] = useState(false);
@@ -137,6 +141,7 @@ export function GarageScene({
 
   return (
     <>
+      <SceneLoadingReporter />
       <Canvas
         id="webgl"
         className={sceneScaled ? "threeJSScene active" : "threeJSScene"}

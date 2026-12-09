@@ -19,7 +19,7 @@ export type ScriptedShader = {
   input: ScriptedInput;
   start: () => void;
   stop: () => void;
-  /** Draws a single frame while the animation loop is stopped. */
+  /** Рисует один кадр, пока цикл анимации остановлен. */
   renderOnce: () => Promise<void>;
   destroy: () => void;
 };
@@ -50,9 +50,9 @@ function registerLayer(
 }
 
 /**
- * Renders a Shaders composition into a detached canvas whose pointer is driven by code, not
- * by the window mouse — for effects shown as textures inside a WebGL scene.
- * Resolves to null when WebGPU is unavailable.
+ * Рендерит композицию Shaders в отсоединённый canvas, курсором которого управляет код, а не
+ * мышь окна, — для эффектов, показанных текстурой внутри WebGL-сцены.
+ * Возвращает null, если WebGPU недоступен.
  */
 export async function createScriptedShader({
   width,
@@ -64,7 +64,7 @@ export async function createScriptedShader({
   layers: ShaderLayer[];
 }): Promise<ScriptedShader | null> {
   const canvas = document.createElement("canvas");
-  // The renderer multiplies the canvas size by devicePixelRatio, so it gets CSS-pixel dimensions.
+  // Рендерер умножает размер canvas на devicePixelRatio, поэтому передаём размеры в CSS-пикселях.
   const pixelRatio = window.devicePixelRatio || 1;
   canvas.width = Math.max(1, Math.round(width / pixelRatio));
   canvas.height = Math.max(1, Math.round(height / pixelRatio));

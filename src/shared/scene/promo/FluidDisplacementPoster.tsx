@@ -9,12 +9,12 @@ import { FrameTexture } from "./FrameTexture";
 type InkColors = [string, string, string];
 
 const inkLayerId = "poster-ink";
-// The ink layer is hidden: its red/green channels only set which way the image is pushed.
+// Слой чернил скрыт: его красный и зелёный каналы лишь задают, куда смещается картинка.
 const defaultInkColors: InkColors = ["#ff0000", "#0bff00", "#2900ff"];
 
-// InkFlow fades ink as exp(-decay * t) and clamps decay to 0.05.
+// InkFlow гасит чернила как exp(-decay * t) и не даёт decay опуститься ниже 0.05.
 const inkMinDecay = 0.05;
-// Faded to 1/256 the leftover push is well under a texel, so the poster reads as untouched.
+// При затухании до 1/256 остаточное смещение намного меньше текселя, и постер выглядит нетронутым.
 const inkFadeRatio = 256;
 
 function getInkFadeMs(decay: number): number {
@@ -22,8 +22,8 @@ function getInkFadeMs(decay: number): number {
 }
 
 /**
- * Poster image pushed around by fluid ink under the cursor. Shows the static image until
- * WebGPU is up, or for good without it. Changing a prop rebuilds the shader.
+ * Картинка постера, которую расталкивают жидкие чернила под курсором. Пока WebGPU не поднялся
+ * (или если его нет вовсе), показывает статичную картинку. Смена любого пропса пересоздаёт шейдер.
  */
 export function FluidDisplacementPoster({
   url,
@@ -36,18 +36,18 @@ export function FluidDisplacementPoster({
   momentum = 0.6,
 }: {
   url: string;
-  /** Displacement strength, 0–1. */
+  /** Сила смещения, 0–1. */
   amount?: number;
   inkColors?: InkColors;
-  /** Ink splat size under the cursor, 0.1–5. */
+  /** Размер пятна чернил под курсором, 0.1–5. */
   radius?: number;
-  /** How hard cursor motion pushes the fluid, 0–3. */
+  /** Насколько сильно движение курсора толкает жидкость, 0–3. */
   force?: number;
-  /** Swirl strength, 0–60. */
+  /** Сила завихрений, 0–60. */
   curl?: number;
-  /** Ink fade speed, 0.05–4; the poster is back to normal ≈ 5.5 / decay seconds after the last move. */
+  /** Скорость таяния чернил, 0.05–4; постер приходит в исходный вид через ≈ 5.5 / decay секунд после последнего движения. */
   decay?: number;
-  /** How long the fluid keeps flowing after a stroke, 0–1. */
+  /** Как долго жидкость продолжает течь после движения, 0–1. */
   momentum?: number;
 }) {
   const [color1, color2, color3] = inkColors;

@@ -1,12 +1,10 @@
-import { useProgress } from "@react-three/drei";
+import { useSyncExternalStore } from "react";
+import {
+  getSceneLoading,
+  subscribeSceneLoading,
+  type SceneLoadingState,
+} from "shared/loading/sceneLoadingStore";
 
-export type LoadingProgress = {
-  percent: number;
-  ready: boolean;
-};
-
-export function useLoadingProgress(): LoadingProgress {
-  const { active, progress } = useProgress();
-  const percent = Math.max(0, Math.min(100, Math.round(progress)));
-  return { percent, ready: !active && percent >= 100 };
+export function useLoadingProgress(): SceneLoadingState {
+  return useSyncExternalStore(subscribeSceneLoading, getSceneLoading);
 }

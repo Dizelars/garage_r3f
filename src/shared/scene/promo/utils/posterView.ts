@@ -27,8 +27,8 @@ function getFitDistance(size: FrameSize, scale: number, camera: PerspectiveCamer
 }
 
 /**
- * `currentAzimuth` keeps the lock range on the same turn as the camera,
- * otherwise camera-controls clamps a 2π-offset theta and spins the view.
+ * `currentAzimuth` держит диапазон блокировки на том же обороте, что и камера,
+ * иначе camera-controls зажимает theta со сдвигом на 2π и раскручивает вид.
  */
 export function getPosterView(
   root: Object3D,

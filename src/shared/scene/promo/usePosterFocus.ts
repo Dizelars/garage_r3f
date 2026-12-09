@@ -19,7 +19,7 @@ export function usePosterFocus(rootRef: RefObject<Object3D>, size: FrameSize): P
   const returnShot = useRef<CameraShot | null>(null);
   const issuing = useRef(false);
 
-  // Any camera move issued elsewhere (interest points, release) drops the poster focus.
+  // Любое движение камеры, запущенное извне (точки интереса, release), сбрасывает фокус постера.
   useEffect(() => {
     return subscribeCameraFocus(() => {
       if (issuing.current) {

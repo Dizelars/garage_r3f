@@ -4,7 +4,7 @@ import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
 import { createScriptedShader, type ScriptedShader, type ShaderLayer } from "./scriptedShader";
 
 const defaultSettleMs = 3000;
-// A stopped renderer misses late media loads (images arrive async), so it is redrawn now and then.
+// Остановленный рендерер пропускает поздно загрузившиеся медиа (картинки приходят асинхронно), поэтому его изредка перерисовываем.
 const idleRenderIntervalMs = 1000;
 
 type ShaderTextureState =
@@ -28,8 +28,8 @@ function createShaderCanvasTexture(canvas: HTMLCanvasElement): CanvasTexture {
 }
 
 /**
- * Runs a Shaders composition as a three.js texture. The shader sleeps (no animation, rare
- * texture uploads) until the pointer wakes it. `layers` must be memoized.
+ * Запускает композицию Shaders как текстуру three.js. Шейдер спит (без анимации, с редкой
+ * перезаливкой текстуры), пока его не разбудит курсор. `layers` должен быть мемоизирован.
  */
 export function useShaderTexture({
   width,
@@ -40,7 +40,7 @@ export function useShaderTexture({
   width: number;
   height: number;
   layers: ShaderLayer[];
-  /** How long the shader keeps animating after the last pointer move; must cover any fade-out. */
+  /** Сколько шейдер анимируется после последнего движения курсора; должно покрывать любое затухание. */
   settleMs?: number;
 }): ShaderTexture {
   const [state, setState] = useState<ShaderTextureState>({ status: "loading" });
@@ -68,7 +68,7 @@ export function useShaderTexture({
           return;
         }
         created = { shader, texture: createShaderCanvasTexture(shader.canvas) };
-        // The renderer starts its loop on init; the next frame puts it to sleep until the pointer comes.
+        // Рендерер запускает цикл при инициализации; следующий кадр усыпляет его до появления курсора.
         running.current = true;
         awakeUntil.current = 0;
         setState({ status: "ready", ...created });
@@ -128,7 +128,7 @@ export function useShaderTexture({
     if (!shader) {
       return;
     }
-    // Shaders uv has y pointing down, three.js uv has it pointing up.
+    // В uv Shaders ось y направлена вниз, в uv three.js — вверх.
     shader.input.move(u, 1 - v);
     awakeUntil.current = performance.now() + settle.current;
   }, [shader]);

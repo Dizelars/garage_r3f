@@ -11,7 +11,7 @@ function traceRect<T extends Path>(path: T, halfWidth: number, halfHeight: numbe
 }
 
 export function createFrameGeometry({ width, height }: FrameSize): ExtrudeGeometry {
-  // Bevel grows the outline outward and the hole inward, so both are pre-shrunk by its size.
+  // Фаска расширяет внешний контур наружу, а проём — внутрь, поэтому оба заранее уменьшены на её размер.
   const outer = traceRect(
     new Shape(),
     width / 2 + frameBorder - frameBevel,

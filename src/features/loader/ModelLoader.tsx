@@ -4,7 +4,16 @@ import { LoaderEnterButton } from "./components/LoaderEnterButton";
 import { LoaderProgress } from "./components/LoaderProgress";
 import { useLoadingProgress } from "./useLoadingProgress";
 
-export function ModelLoader({ title, onEnter }: { title: string; onEnter: () => void }) {
+export function ModelLoader({
+  title,
+  onBackdropReady,
+  onEnter,
+}: {
+  title: string;
+  /** Срабатывает, когда шейдерный фон поднялся, — сигнал начинать загрузку тяжёлой сцены. */
+  onBackdropReady: () => void;
+  onEnter: () => void;
+}) {
   const { percent, ready } = useLoadingProgress();
   const [leaving, setLeaving] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -18,7 +27,7 @@ export function ModelLoader({ title, onEnter }: { title: string; onEnter: () => 
     onEnter();
   };
 
-  // Unmounting after the fade frees the shader's GPU resources.
+  // Размонтирование после затухания освобождает GPU-ресурсы шейдера.
   const handleTransitionEnd = (event: TransitionEvent<HTMLElement>) => {
     if (leaving && event.target === event.currentTarget) {
       setHidden(true);
@@ -31,7 +40,7 @@ export function ModelLoader({ title, onEnter }: { title: string; onEnter: () => 
       aria-busy={!ready}
       onTransitionEnd={handleTransitionEnd}
     >
-      <LoaderBackdrop />
+      <LoaderBackdrop onReady={onBackdropReady} />
       <div className="model-loader__panel">
         <h1 className="model-loader__title">{title}</h1>
         <LoaderEnterButton ready={ready} onClick={handleEnter} />

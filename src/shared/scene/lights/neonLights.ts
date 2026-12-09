@@ -158,7 +158,7 @@ function alignInMesh(mesh: Mesh): Quaternion {
   inward.normalize();
   inwardLocal.copy(inward).applyQuaternion(mesh.quaternion.clone().invert());
 
-  // RectAreaLight shines along local -Z. Keep local Y on the tube.
+  // RectAreaLight светит вдоль локальной -Z. Локальную Y держим вдоль трубки.
   zAxis.copy(inwardLocal).negate();
   if (zAxis.lengthSq() < 1e-8) {
     zAxis.set(0, 0, -1);

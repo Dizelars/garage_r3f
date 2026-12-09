@@ -49,7 +49,7 @@ function getLampLayout(barLength: number, reach: number, rise: number): LampLayo
 }
 
 /**
- * Origin is the wall mount; `aim` is in the same local space.
+ * Начало координат — крепление на стене; `aim` задаётся в том же локальном пространстве.
  */
 export function PictureLight({
   barLength,

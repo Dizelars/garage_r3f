@@ -9,8 +9,8 @@ import { getTextureSize } from "./utils/textureFit";
 const defaultResolution = 1024;
 
 /**
- * Shows a Shaders composition on the frame canvas, with the pointer fed from the 3D raycast.
- * The pointer only reaches the shader once the camera is at the poster.
+ * Показывает композицию Shaders на холсте рамки; курсор берётся из 3D-рейкаста.
+ * Курсор доходит до шейдера, только когда камера подлетела к постеру.
  */
 export function FrameShaderTexture({
   layers,
@@ -30,7 +30,7 @@ export function FrameShaderTexture({
   const { texture, movePointer, leavePointer } = useShaderTexture({ ...size, layers, settleMs });
   const focused = usePosterFocused();
 
-  // Dropping the handlers below means no pointerout follows, so the pointer is released here.
+  // Когда обработчики ниже снимаются, pointerout уже не придёт, поэтому курсор отпускаем здесь.
   useEffect(() => {
     if (!focused) {
       leavePointer();
@@ -47,7 +47,7 @@ export function FrameShaderTexture({
     }
   };
 
-  // Without handlers the mesh is skipped by the raycaster, so a passing cursor costs nothing.
+  // Меш без обработчиков рейкастер пропускает, так что случайный пролёт курсора ничего не стоит.
   const pointerEvents = focused ? { onPointerMove: handlePointerMove, onPointerOut: leavePointer } : undefined;
 
   return (

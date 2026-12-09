@@ -118,7 +118,7 @@ export function PromoFrame({
           {children}
         </PosterFocusContext.Provider>
       </PictureFrame>
-      {/* Light falloff works in world units, so it is compensated to keep the look scale-independent. */}
+      {/* Затухание света считается в мировых единицах, поэтому компенсируем его, чтобы вид не зависел от scale. */}
       <PictureLight
         position={[0, mountY, 0]}
         barLength={width * lampWidthRatio}

@@ -16,7 +16,7 @@ export function FrameTexture({
   const { width, height } = useFrameCanvas();
   const source = useTexture(url);
 
-  // Cloned so repeat/offset don't leak into other users of the cached texture.
+  // Клонируем, чтобы repeat/offset не протекали к другим пользователям закэшированной текстуры.
   const texture = useMemo(() => {
     const fitted = source.clone();
     fitted.colorSpace = SRGBColorSpace;
