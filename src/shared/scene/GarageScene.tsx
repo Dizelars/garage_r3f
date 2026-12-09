@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import {
   CameraControls,
@@ -9,6 +9,7 @@ import { SheetProvider } from "@theatre/r3f";
 import { Leva } from "leva";
 import { ACESFilmicToneMapping } from "three";
 import type { SceneConfig } from "entities/model/types";
+import { ProjectInfoPanel } from "shared/ui/projectInfoPanel/ProjectInfoPanel";
 import { getCameraSettings } from "./camera/camera";
 import { getCameraSheet } from "./camera/theatreCamera";
 import { Bloom } from "./environment/Bloom";
@@ -27,8 +28,10 @@ import { IntroSequence } from "./intro/IntroSequence";
 import type { IntroPhase } from "./intro/introPlayback";
 import { SceneLoadingReporter } from "./loading/SceneLoadingReporter";
 // import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
-import { PromoFrame } from "shared/scene/promo/PromoFrame";
-import { FluidDisplacementPoster } from "shared/scene/promo/FluidDisplacementPoster";
+import { PromoFrame } from "./promo/PromoFrame";
+import { FluidDisplacementPoster } from "./promo/FluidDisplacementPoster";
+import { promoProjects } from "./promo/promoProjects";
+import { getDesktopPosterLeft } from "./promo/utils/posterView";
 import {
   fromInterestPoints,
   readPlacedPoints,
@@ -43,9 +46,9 @@ if (import.meta.env.DEV) {
   import("./camera/theatreStudio");
 }
 
-const promoPoster = {
-  texture: "media/images/posters/electrosudno.png",
-  href: "https://electrosudno.ru",
+type ProjectSelection = {
+  projectId: string;
+  close: (() => void) | null;
 };
 
 type GarageSceneProps = {
@@ -97,8 +100,19 @@ export function GarageScene({
   );
   const [hover, setHover] = useState<PointHover | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
+  const [projectSelection, setProjectSelection] = useState<ProjectSelection | null>(null);
+  const selectedPoster = promoProjects.find(({ info }) => info.id === projectSelection?.projectId);
   const loadedUrl = useRef(config.modelUrl);
   const placingActive = import.meta.env.DEV && placing && !interiorOpen;
+
+  const handleProjectFocusChange = useCallback((projectId: string, close: (() => void) | null): void => {
+    setProjectSelection((current) => {
+      if (close || current?.projectId === projectId) {
+        return { projectId, close };
+      }
+      return current;
+    });
+  }, []);
 
   useEffect(() => {
     if (!import.meta.env.DEV) {
@@ -205,18 +219,18 @@ export function GarageScene({
               onRetarget={retargetPoint}
               onHover={setHover}
             />
-            <PromoFrame
-              position={[-2.8, 1, -4.1]}
-              rotation={[0, Math.PI / 2, 0]}
-              scale={0.8}
-              width={0.82}
-              height={1.4}
-              lightOn={lightsOn}
-              href={promoPoster.href}
-              interactive={introDone && !interiorOpen}
-            >
-              <FluidDisplacementPoster url={promoPoster.texture} />
-            </PromoFrame>
+            {promoProjects.map(({ info, texture, ...frame }) => (
+              <PromoFrame
+                key={info.id}
+                {...frame}
+                lightOn={lightsOn}
+                projectId={info.id}
+                onProjectFocusChange={handleProjectFocusChange}
+                interactive={introDone && !interiorOpen}
+              >
+                <FluidDisplacementPoster url={texture} />
+              </PromoFrame>
+            ))}
           </Suspense>
           {config.bloomEnabled && config.glow > 0 ? (
             <Bloom glow={config.glow} />
@@ -225,6 +239,11 @@ export function GarageScene({
           {/* {import.meta.env.DEV ? <SceneTriangleProbe /> : null} */}
         </SheetProvider>
       </Canvas>
+      <ProjectInfoPanel
+        project={selectedPoster?.info ?? null}
+        onClose={projectSelection?.close ?? null}
+        desktopPosterLeft={selectedPoster ? getDesktopPosterLeft(selectedPoster) : undefined}
+      />
       {/* {import.meta.env.DEV ? <ScenePerfPanel /> : null} */}
       {/* {import.meta.env.DEV ? <SceneTriangleWindow /> : null} */}
       {/* {import.meta.env.DEV ? (

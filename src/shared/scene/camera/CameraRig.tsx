@@ -2,14 +2,24 @@ import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import CameraControlsImpl from "camera-controls";
 import type { CameraControls } from "@react-three/drei";
-import { Vector3 } from "three";
+import { MathUtils, Vector3 } from "three";
 import type { CameraLock } from "entities/model/types";
 import { closestAzimuth } from "./azimuth";
 import { subscribeCameraFocus, type CameraEvent } from "./cameraFocus";
-import { collectBlockers, planCameraPath } from "./cameraPath";
-import { sceneControls } from "./sceneControls";
+import { collectBlockers, planCameraPath, roundCameraPath } from "./cameraPath";
+import { cameraDriverPriority, sceneControls } from "./sceneControls";
 
 const { ACTION } = CameraControlsImpl;
+const detourSpeed = 3;
+const minDetourDuration = 1.25;
+const maxDetourDuration = 3.2;
+
+type CameraDetour = {
+  elapsed: number;
+  duration: number;
+  move: (progress: number) => void;
+  finish: () => void;
+};
 
 type OrbitAngles = {
   theta: number;
@@ -133,6 +143,7 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
   const interactiveRef = useRef(interactive);
   const activeToken = useRef(0);
   const flying = useRef(false);
+  const detour = useRef<CameraDetour | null>(null);
   const baseline = useRef<ControlSnapshot | null>(null);
   const queued = useRef<CameraEvent | null>(null);
   const savedHome = useRef(false);
@@ -157,6 +168,7 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
     const token = event.token;
     activeToken.current = token;
     flying.current = true;
+    detour.current = null;
     controls.enabled = false;
 
     if (event.kind === "release") {
@@ -200,23 +212,7 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
       baseline.current = null;
     }
 
-    const start = controls.getPosition(new Vector3(), false);
-    const end = new Vector3(event.shot.position[0], event.shot.position[1], event.shot.position[2]);
-    const points = planCameraPath(start, end, collectBlockers(scene));
-    const fromTarget = controls.getTarget(new Vector3(), false);
-    const toTarget = new Vector3(event.shot.target[0], event.shot.target[1], event.shot.target[2]);
-    const look = new Vector3();
-
-    const fly = async () => {
-      for (let index = 1; index < points.length; index += 1) {
-        if (activeToken.current !== token) {
-          return;
-        }
-        const amount = index / (points.length - 1);
-        look.copy(fromTarget).lerp(toTarget, amount);
-        const point = points[index];
-        await moveLookAt(controls, point, look);
-      }
+    const finish = () => {
       if (activeToken.current !== token) {
         return;
       }
@@ -225,11 +221,41 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
         applyLock(controls, event.lock);
       }
       releaseInput(controls, token);
+      event.options.onRest?.();
     };
 
-    void fly().catch(() => {
-      releaseInput(controls, token);
-    });
+    if (event.options.animate === false) {
+      void controls.setLookAt(...event.shot.position, ...event.shot.target, false);
+      controls.update(0);
+      finish();
+      return;
+    }
+
+    const start = controls.getPosition(new Vector3(), false);
+    const end = new Vector3(...event.shot.position);
+    const blockers = collectBlockers(scene);
+    const points = planCameraPath(start, end, blockers);
+    const toTarget = new Vector3(...event.shot.target);
+    if (points.length === 2) {
+      void moveLookAt(controls, end, toTarget).then(finish, () => releaseInput(controls, token));
+      return;
+    }
+
+    const path = roundCameraPath(points, blockers);
+    const fromTarget = controls.getTarget(new Vector3(), false);
+    const position = new Vector3();
+    const look = new Vector3();
+
+    detour.current = {
+      elapsed: 0,
+      duration: MathUtils.clamp(path.getLength() / detourSpeed, minDetourDuration, maxDetourDuration),
+      move: (progress) => {
+        path.getPoint(progress, position);
+        look.lerpVectors(fromTarget, toTarget, progress);
+        void controls.setLookAt(position.x, position.y, position.z, look.x, look.y, look.z, false);
+      },
+      finish,
+    };
   };
   runRef.current = run;
 
@@ -245,6 +271,20 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
       runRef.current(event);
     });
   }, []);
+
+  useFrame((_, delta) => {
+    const flight = detour.current;
+    if (!flight) {
+      return;
+    }
+    flight.elapsed = Math.min(flight.elapsed + delta, flight.duration);
+    // Ease once over the whole path, rather than easing to a stop at each waypoint.
+    flight.move(MathUtils.smoothstep(flight.elapsed, 0, flight.duration));
+    if (flight.elapsed === flight.duration) {
+      detour.current = null;
+      flight.finish();
+    }
+  }, cameraDriverPriority);
 
   useFrame(() => {
     const controls = sceneControls.current;
