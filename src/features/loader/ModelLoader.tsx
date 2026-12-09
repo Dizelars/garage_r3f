@@ -1,6 +1,8 @@
 import { useState, type TransitionEvent } from "react";
 import { LoaderBackdrop } from "./components/LoaderBackdrop";
 import { LoaderEnterButton } from "./components/LoaderEnterButton";
+import { LoaderFrame } from "./components/LoaderFrame";
+import { LoaderHeader } from "./components/LoaderHeader";
 import { LoaderProgress } from "./components/LoaderProgress";
 import { useLoadingProgress } from "./useLoadingProgress";
 
@@ -23,13 +25,17 @@ export function ModelLoader({
   }
 
   const handleEnter = () => {
+    if (leaving || !ready) {
+      return;
+    }
+
     setLeaving(true);
     onEnter();
   };
 
   // Размонтирование после затухания освобождает GPU-ресурсы шейдера.
   const handleTransitionEnd = (event: TransitionEvent<HTMLElement>) => {
-    if (leaving && event.target === event.currentTarget) {
+    if (leaving && event.target === event.currentTarget && event.propertyName === "opacity") {
       setHidden(true);
     }
   };
@@ -37,15 +43,23 @@ export function ModelLoader({
   return (
     <section
       className={leaving ? "model-loader model-loader--leaving" : "model-loader"}
-      aria-busy={!ready}
+      aria-label="Вход в 3D-сцену"
       onTransitionEnd={handleTransitionEnd}
     >
-      <LoaderBackdrop onReady={onBackdropReady} />
-      <div className="model-loader__panel">
-        <h1 className="model-loader__title">{title}</h1>
-        <LoaderEnterButton ready={ready} onClick={handleEnter} />
-      </div>
-      <LoaderProgress percent={percent} />
+      <LoaderBackdrop active={!leaving} onReady={onBackdropReady} />
+      <LoaderFrame>
+        <LoaderHeader />
+        <div className="model-loader__content">
+          <div className="model-loader__intro">
+            <h1 className="model-loader__title">{title}</h1>
+            <p className="model-loader__description">
+              Интерактивное 3D-пространство с AR-моделями, знакомящее с современным транспортом и цифровыми технологиями
+            </p>
+            <LoaderEnterButton ready={ready} onClick={handleEnter} />
+          </div>
+          <LoaderProgress percent={percent} ready={ready} />
+        </div>
+      </LoaderFrame>
     </section>
   );
 }
