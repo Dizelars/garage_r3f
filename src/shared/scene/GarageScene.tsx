@@ -1,21 +1,34 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { CameraControls, type CameraControls as CameraControlsType } from "@react-three/drei";
+import {
+  CameraControls,
+  useGLTF,
+  type CameraControls as CameraControlsType,
+} from "@react-three/drei";
+import { SheetProvider } from "@theatre/r3f";
 import { Leva } from "leva";
 import { ACESFilmicToneMapping } from "three";
 import type { SceneConfig } from "entities/model/types";
 import { getCameraSettings } from "./camera/camera";
+import { getCameraSheet } from "./camera/theatreCamera";
 import { Bloom } from "./environment/Bloom";
 // import { ConcreteFloor } from "./environment/ConcreteFloor";
 // import { DockReflection } from "./environment/DockReflection";
 import { GarageRoom } from "./garage/GarageRoom";
 import { SceneEnvironment } from "./environment/SceneEnvironment";
 import { VehicleModel } from "./vehicle/VehicleModel";
-import { PointPlacerPanel } from "./points/PointPlacer";
+// import { PointPlacerPanel } from "./points/PointPlacer";
 import { CameraRig } from "./camera/CameraRig";
-import { CameraDebug } from "./camera/CameraDebug";
+// import { CameraDebug } from "./camera/CameraDebug";
+import { TheatreCameraRig } from "./camera/TheatreCameraRig";
+import { LockedControlsUpdate } from "./camera/LockedControlsUpdate";
 import { sceneControls } from "./camera/sceneControls";
-import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
+import { IntroSequence } from "./intro/IntroSequence";
+import type { IntroPhase } from "./intro/introPlayback";
+import { SceneLoadingReporter } from "./loading/SceneLoadingReporter";
+// import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
+import { PromoFrame } from "shared/scene/promo/PromoFrame";
+import { FluidDisplacementPoster } from "shared/scene/promo/FluidDisplacementPoster";
 import {
   fromInterestPoints,
   readPlacedPoints,
@@ -25,6 +38,15 @@ import {
   type PointHover,
   type Vec3,
 } from "./points/pointDraft";
+// import { editable as e } from "@theatre/r3f";
+if (import.meta.env.DEV) {
+  import("./camera/theatreStudio");
+}
+
+const promoPoster = {
+  texture: "media/images/posters/electrosudno.png",
+  href: "https://electrosudno.ru",
+};
 
 type GarageSceneProps = {
   config: SceneConfig;
@@ -32,29 +54,47 @@ type GarageSceneProps = {
   sceneScaled: boolean;
   animationPlaying: boolean;
   lightsOn: boolean;
+  introPhase: IntroPhase;
+  onIntroEnd: () => void;
 };
 
 function ResponsiveDistance({ minDistance }: { minDistance: number }) {
-  const controls = useThree((state) => state.controls) as CameraControlsType | null;
+  const controls = useThree(
+    (state) => state.controls,
+  ) as CameraControlsType | null;
   const width = useThree((state) => state.size.width);
 
   useEffect(() => {
     if (!controls) {
       return;
     }
-    controls.minDistance = minDistance;
-    controls.maxDistance = getCameraSettings(width).maxDistance;
+    // Ограничения дистанции временно сняты:
+    // controls.minDistance = minDistance;
+    // controls.maxDistance = getCameraSettings(width).maxDistance;
+    controls.minDistance = 0;
+    controls.maxDistance = Infinity;
   }, [controls, minDistance, width]);
 
   return null;
 }
 
-export function GarageScene({ config, interiorOpen, sceneScaled, animationPlaying, lightsOn }: GarageSceneProps) {
+export function GarageScene({
+  config,
+  interiorOpen,
+  sceneScaled,
+  animationPlaying,
+  lightsOn,
+  introPhase,
+  onIntroEnd,
+}: GarageSceneProps) {
+  // Запускает загрузку модели раньше, чем поднимутся Canvas и его Suspense-дерево.
+  useGLTF.preload(config.modelUrl, config.draco);
   const initialCamera = getCameraSettings(window.innerWidth);
+  const introDone = introPhase === "done";
   const [placing, setPlacing] = useState(false);
-  const [drafts, setDrafts] = useState<PlacedPoint[]>(() => (
-    import.meta.env.DEV ? readPlacedPoints(config.modelUrl) : []
-  ));
+  const [drafts, setDrafts] = useState<PlacedPoint[]>(() =>
+    import.meta.env.DEV ? readPlacedPoints(config.modelUrl) : [],
+  );
   const [hover, setHover] = useState<PointHover | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const loadedUrl = useRef(config.modelUrl);
@@ -80,15 +120,19 @@ export function GarageScene({ config, interiorOpen, sceneScaled, animationPlayin
   };
 
   const updatePoint = (key: string, patch: PointFieldPatch) => {
-    setDrafts((current) => current.map((point) => (
-      point.key === key ? { ...point, ...patch } : point
-    )));
+    setDrafts((current) =>
+      current.map((point) =>
+        point.key === key ? { ...point, ...patch } : point,
+      ),
+    );
   };
 
   const retargetPoint = (key: string, position: Vec3) => {
-    setDrafts((current) => current.map((point) => (
-      point.key === key ? { ...point, position } : point
-    )));
+    setDrafts((current) =>
+      current.map((point) =>
+        point.key === key ? { ...point, position } : point,
+      ),
+    );
   };
 
   const removePoint = (key: string) => {
@@ -97,74 +141,98 @@ export function GarageScene({ config, interiorOpen, sceneScaled, animationPlayin
 
   return (
     <>
-    <Canvas
-      id="webgl"
-      className={sceneScaled ? "threeJSScene active" : "threeJSScene"}
-      dpr={[1, 2]}
-      camera={{
-        fov: 75,
-        near: 0.1,
-        far: 100,
-        position: initialCamera.position,
-      }}
-      gl={{
-        antialias: true,
-        powerPreference: "high-performance",
-        toneMapping: ACESFilmicToneMapping,
-      }}
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-      }}
-      onCreated={({ gl, scene }) => {
-        gl.toneMappingExposure = config.toneMappingExposure;
-        gl.shadowMap.enabled = false;
-        scene.environmentIntensity = config.environmentIntensity;
-      }}
-    >
-      <CameraControls
-        ref={(controls) => {
-          sceneControls.current = controls;
+      <SceneLoadingReporter />
+      <Canvas
+        id="webgl"
+        className={sceneScaled ? "threeJSScene active" : "threeJSScene"}
+        dpr={[1, 2]}
+        camera={{
+          fov: 75,
+          near: 0.1,
+          far: 100,
+          position: initialCamera.position,
         }}
-        makeDefault
-        smoothTime={0.5}
-      />
-      <ResponsiveDistance minDistance={config.minDistance} />
-      <CameraRig interactive={!interiorOpen} />
-      {import.meta.env.DEV ? <CameraDebug /> : null}
-      {/* {config.floor ? <ConcreteFloor floor={config.floor} /> : null}
-      {config.reflection ? <DockReflection reflection={config.reflection} /> : null} */}
-      <SceneEnvironment config={config} />
-      <Suspense fallback={null}>
-        {/* <GarageRoom lightsOn={lightsOn} /> */}
-        <GarageRoom lightsOn={false} />
-        <VehicleModel
-          config={config}
-          animationPlaying={animationPlaying}
-          showInterestPoints={!interiorOpen}
-          placing={placingActive}
-          drafts={drafts}
-          editingKey={editingKey}
-          onPlace={placePoint}
-          onRetarget={retargetPoint}
-          onHover={setHover}
-        />
-      </Suspense>
-      {config.bloomEnabled && config.glow > 0 ? <Bloom glow={config.glow} /> : null}
-      {import.meta.env.DEV ? <ScenePerfProbe /> : null}
-      {import.meta.env.DEV ? <SceneTriangleProbe /> : null}
-    </Canvas>
-    {import.meta.env.DEV ? <ScenePerfPanel /> : null}
-    {import.meta.env.DEV ? <SceneTriangleWindow /> : null}
-    {import.meta.env.DEV ? (
+        gl={{
+          antialias: true,
+          powerPreference: "high-performance",
+          toneMapping: ACESFilmicToneMapping,
+          preserveDrawingBuffer: true,
+        }}
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+        }}
+        onCreated={({ gl, scene }) => {
+          gl.toneMappingExposure = config.toneMappingExposure;
+          gl.shadowMap.enabled = false;
+          scene.environmentIntensity = config.environmentIntensity;
+        }}
+      >
+        <SheetProvider sheet={getCameraSheet()}>
+          <CameraControls
+            ref={(controls) => {
+              sceneControls.current = controls;
+            }}
+            makeDefault
+            smoothTime={0.5}
+          />
+          <LockedControlsUpdate />
+          <ResponsiveDistance minDistance={config.minDistance ?? 0} />
+          <CameraRig interactive={introDone && !interiorOpen} />
+          {/* {import.meta.env.DEV ? <CameraDebug /> : null} */}
+          <TheatreCameraRig />
+          <IntroSequence
+            playing={introPhase === "playing"}
+            onEnd={onIntroEnd}
+          />
+          {/* {config.floor ? <ConcreteFloor floor={config.floor} /> : null}
+        {config.reflection ? <DockReflection reflection={config.reflection} /> : null} */}
+          <SceneEnvironment config={config} lightsOn={lightsOn} />
+          <Suspense fallback={null}>
+            {/* <GarageRoom lightsOn={lightsOn} /> */}
+            <GarageRoom lightsOn={false} />
+            <VehicleModel
+              config={config}
+              animationPlaying={animationPlaying}
+              showInterestPoints={introDone && !interiorOpen}
+              placing={placingActive}
+              drafts={drafts}
+              editingKey={editingKey}
+              onPlace={placePoint}
+              onRetarget={retargetPoint}
+              onHover={setHover}
+            />
+            <PromoFrame
+              position={[-2.8, 1, -4.1]}
+              rotation={[0, Math.PI / 2, 0]}
+              scale={0.8}
+              width={0.82}
+              height={1.4}
+              lightOn={lightsOn}
+              href={promoPoster.href}
+              interactive={introDone && !interiorOpen}
+            >
+              <FluidDisplacementPoster url={promoPoster.texture} />
+            </PromoFrame>
+          </Suspense>
+          {config.bloomEnabled && config.glow > 0 ? (
+            <Bloom glow={config.glow} />
+          ) : null}
+          {/* {import.meta.env.DEV ? <ScenePerfProbe /> : null} */}
+          {/* {import.meta.env.DEV ? <SceneTriangleProbe /> : null} */}
+        </SheetProvider>
+      </Canvas>
+      {/* {import.meta.env.DEV ? <ScenePerfPanel /> : null} */}
+      {/* {import.meta.env.DEV ? <SceneTriangleWindow /> : null} */}
+      {/* {import.meta.env.DEV ? (
       <Leva
         titleBar={{ title: "Сцена", drag: true, filter: true }}
       />
-    ) : null}
-    {import.meta.env.DEV ? (
+    ) : null} */}
+      {/* {import.meta.env.DEV ? (
       <PointPlacerPanel
         active={placingActive}
         label="Точки"
@@ -181,7 +249,7 @@ export function GarageScene({ config, interiorOpen, sceneScaled, animationPlayin
         onEditingChange={setEditingKey}
         onLoadCurrent={() => setDrafts(fromInterestPoints(config.interestPoints ?? []))}
       />
-    ) : null}
+    ) : null} */}
     </>
   );
 }

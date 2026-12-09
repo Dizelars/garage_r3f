@@ -15,6 +15,7 @@ import {
 import { RectAreaLightHelper } from "three/addons/helpers/RectAreaLightHelper.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
 import { keepSource, neonPoses, neonSources, type NeonLightPose } from "./garageLights";
+import { attachHiddenRig } from "./rigUserData";
 
 const neonWidth = 0.3;
 const neonIntensity = 5;
@@ -157,7 +158,7 @@ function alignInMesh(mesh: Mesh): Quaternion {
   inward.normalize();
   inwardLocal.copy(inward).applyQuaternion(mesh.quaternion.clone().invert());
 
-  // RectAreaLight shines along local -Z. Keep local Y on the tube.
+  // RectAreaLight светит вдоль локальной -Z. Локальную Y держим вдоль трубки.
   zAxis.copy(inwardLocal).negate();
   if (zAxis.lengthSq() < 1e-8) {
     zAxis.set(0, 0, -1);
@@ -259,7 +260,7 @@ export function attachNeonLights(root: Object3D): NeonRig[] {
       commit: () => {},
     };
     pick.forEach((object) => {
-      object.userData.rig = rig;
+      attachHiddenRig(object, rig);
     });
     rigs.push(rig);
   });

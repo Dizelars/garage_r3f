@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "shaders": {
+    "4756246": {
+      "title": "Undertones 7",
+      "component": "Undertones7",
+      "file": "src/components/shaders/Undertones7.tsx",
+      "framework": "react",
+      "hash": "sha256:b593cd5bad9ebe527d6ca1b6b481c75c7332dd05f7dff74c9441d57e6a8cb588",
+      "updatedAt": "2026-12-08T13:18:35.906949+00:00",
+      "installedAt": "2026-12-08T13:18:36.285Z",
+      "source": {
+        "kind": "preset",
+        "presetId": "cac49518-52e0-41c6-ab10-467c3d6499d9",
+        "slug": "undertones-7"
+      }
+    }
+  }
+}

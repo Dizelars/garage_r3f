@@ -1,15 +1,21 @@
-import { useEffect, useState } from "react";
-import { useGLTF } from "@react-three/drei";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { ModelPageData } from "entities/model/types";
 import { ArButton } from "features/ar/ArButton";
 import { FleetGallery } from "features/gallery/FleetGallery";
 import { ModelHeader } from "features/header/ModelHeader";
-import { SceneProgress } from "features/loader/SceneProgress";
 import { Panorama } from "features/panorama/Panorama";
 import { InteriorButton, TechSpec } from "features/specs/TechSpec";
 import { AnimationButton } from "features/scene/AnimationButton";
 import { LightButton } from "features/scene/LightButton";
-import { GarageScene } from "shared/scene/GarageScene";
+import { ModelLoader } from "features/loader/ModelLoader";
+import type { IntroPhase } from "shared/scene/intro/introPlayback";
+
+// Отдельный чанк, чтобы three/drei/theatre не задерживали экран загрузки.
+const GarageScene = lazy(() =>
+  import("shared/scene/GarageScene").then((module) => ({ default: module.GarageScene })),
+);
+
+const loaderTitle = "Гараж ЦОДД";
 
 const interiorClassById: Record<string, string> = {
   pickup: "garage_pickup",
@@ -33,8 +39,7 @@ function parkShift(): string {
 }
 
 export function ModelPage({ page }: ModelPageProps) {
-  useGLTF.preload(page.scene.modelUrl, page.scene.draco);
-
+  const [sceneStarted, setSceneStarted] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
   const [parkOpen, setParkOpen] = useState(true);
   const [parkTransform, setParkTransform] = useState<string | undefined>(undefined);
@@ -48,6 +53,7 @@ export function ModelPage({ page }: ModelPageProps) {
   const [interiorLabel, setInteriorLabel] = useState(page.interior?.enterLabel ?? "");
   const [animationPlaying, setAnimationPlaying] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("waiting");
   const [interiorClassOn, setInteriorClassOn] = useState(false);
   const [activeSlide, setActiveSlide] = useState(() => {
     const index = page.gallery.findIndex((slide) => slide.active);
@@ -164,9 +170,13 @@ export function ModelPage({ page }: ModelPageProps) {
 
   return (
     <>
-      <SceneProgress />
-      <ModelHeader backHref={page.backHref} />
-      <TechSpec
+      <ModelLoader
+        title={loaderTitle}
+        onBackdropReady={() => setSceneStarted(true)}
+        onEnter={() => setIntroPhase("playing")}
+      />
+      {/* <ModelHeader backHref={page.backHref} /> */}
+      {/* <TechSpec
         title={page.title}
         missionHtml={page.missionHtml}
         outfit={page.outfit}
@@ -199,22 +209,28 @@ export function ModelPage({ page }: ModelPageProps) {
           hidden={chromeHidden}
           onClick={() => setAnimationPlaying((value) => !value)}
         />
-      ) : null}
+      ) : null} */}
       <LightButton
         enabled={lightsOn}
-        hidden={chromeHidden}
+        hidden={chromeHidden || introPhase !== "done"}
         onClick={() => setLightsOn((value) => !value)}
       />
-      <GarageScene
-        config={page.scene}
-        interiorOpen={interiorOpen}
-        sceneScaled={sceneScaled}
-        animationPlaying={animationPlaying && !interiorOpen}
-        lightsOn={lightsOn}
-      />
-      <div id="overlay" className={overlayActive ? "active" : undefined} />
-      <ArButton arSrc={page.arSrc} qrSrc={page.qrSrc} />
-      {page.panorama ? <Panorama tour={page.panorama} active={interiorOpen} /> : null}
+      {sceneStarted ? (
+        <Suspense fallback={null}>
+          <GarageScene
+            config={page.scene}
+            interiorOpen={interiorOpen}
+            sceneScaled={sceneScaled}
+            animationPlaying={animationPlaying && !interiorOpen}
+            lightsOn={lightsOn}
+            introPhase={introPhase}
+            onIntroEnd={() => setIntroPhase("done")}
+          />
+        </Suspense>
+      ) : null}
+      {/* <div id="overlay" className={overlayActive ? "active" : undefined} /> */}
+      {/* <ArButton arSrc={page.arSrc} qrSrc={page.qrSrc} />
+      {page.panorama ? <Panorama tour={page.panorama} active={interiorOpen} /> : null} */}
     </>
   );
 }

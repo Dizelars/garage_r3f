@@ -12,13 +12,16 @@
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedSideEffectImports": true,
+    "resolveJsonModule": true,
     "baseUrl": ".",
     "paths": {
       "pages/*": ["src/pages/*"],
       "entities/*": ["src/entities/*"],
       "features/*": ["src/features/*"],
       "shared/*": ["src/shared/*"],
+      "components/*": ["src/components/*"],
       "style/*": ["src/style/*"],
+      "theatre/*": ["static/theatre/*"],
       "swiper/css": ["src/types/css-side-effect.d.ts"],
       "swiper/css/*": ["src/types/css-side-effect.d.ts"]
     }
