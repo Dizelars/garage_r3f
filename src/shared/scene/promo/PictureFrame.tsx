@@ -1,5 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from "react";
-import type { GroupProps } from "@react-three/fiber";
+import type { ThreeEvent } from "@react-three/fiber";
 import { MeshStandardMaterial } from "three";
 import { FrameCanvasContext } from "./frameCanvasContext";
 import {
@@ -20,11 +20,11 @@ export function PictureFrame({
   width,
   height,
   highlighted = false,
-  canvasEvents,
+  onClick,
   children,
 }: FrameSize & {
   highlighted?: boolean;
-  canvasEvents?: Pick<GroupProps, "onClick" | "onPointerOver" | "onPointerOut">;
+  onClick?: (event: ThreeEvent<MouseEvent>) => void;
   children?: ReactNode;
 }) {
   const frameGeometry = useMemo(() => createFrameGeometry({ width, height }), [width, height]);
@@ -57,9 +57,9 @@ export function PictureFrame({
   }, [frameMaterial, canvasMaterial]);
 
   return (
-    <group>
+    <group onClick={onClick}>
       <mesh geometry={frameGeometry} material={frameMaterial} />
-      <group {...canvasEvents}>
+      <group>
         <mesh position={[0, 0, canvasSurfaceZ / 2]} material={canvasMaterial}>
           <boxGeometry args={[width - canvasMargin * 2, height - canvasMargin * 2, canvasSurfaceZ]} />
         </mesh>

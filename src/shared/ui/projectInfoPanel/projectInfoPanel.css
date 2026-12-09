@@ -1,0 +1,258 @@
+.project-info-panel {
+  --panel-accent: #c9fa68;
+  --panel-rule: rgb(202 221 190 / 22%);
+  --panel-inset: clamp(24px, 3.5vw, 64px);
+  --panel-block-inset: clamp(12px, 3dvh, 32px);
+  --panel-poster-gap: clamp(12px, 1.5vw, 24px);
+  --panel-available-width: calc(var(--panel-poster-left, 52.5vw) - var(--panel-inset) - var(--panel-poster-gap));
+  --panel-width: min(40rem, var(--panel-available-width));
+  --panel-slide: translateX(-12px);
+  --panel-duration: 280ms;
+
+  position: fixed;
+  top: 50%;
+  left: calc(var(--panel-inset) + (var(--panel-available-width) - var(--panel-width)) / 2);
+  z-index: 8;
+  width: var(--panel-width);
+  translate: 0 -50%;
+  transform: var(--panel-slide);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  color: #f5f8f2;
+  font-family: "MoscowSans", sans-serif;
+  transition:
+    opacity var(--panel-duration) ease,
+    transform var(--panel-duration) ease,
+    visibility 0s var(--panel-duration);
+}
+
+.project-info-panel--open {
+  transform: none;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.project-info-panel::before {
+  --bevel: 11px;
+  --far: calc(100% - var(--bevel));
+
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--panel-rule);
+  background: linear-gradient(145deg, rgb(29 38 29 / 92%), rgb(12 17 13 / 85%));
+  clip-path: polygon(
+    var(--bevel) 0, var(--far) 0, 100% var(--bevel), 100% var(--far),
+    var(--far) 100%, var(--bevel) 100%, 0 var(--far), 0 var(--bevel)
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.project-info-panel__corners {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  color: var(--panel-accent);
+  pointer-events: none;
+}
+
+.project-info-panel__corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+}
+
+.project-info-panel__corner--top-left {
+  top: 0;
+  left: 0;
+}
+
+.project-info-panel__corner--top-right {
+  top: 0;
+  right: 0;
+  rotate: 90deg;
+}
+
+.project-info-panel__corner--bottom-right {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+
+.project-info-panel__corner--bottom-left {
+  bottom: 0;
+  left: 0;
+  rotate: 270deg;
+}
+
+.project-info-panel__content {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(14px, 2vw, 22px);
+  max-height: calc(100dvh - 2 * var(--panel-block-inset));
+  padding: clamp(18px, 2.4vw, 32px);
+}
+
+.project-info-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.project-info-panel__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--panel-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.project-info-panel__label::before {
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  content: "";
+}
+
+.project-info-panel__close {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--panel-rule);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.project-info-panel__close:hover {
+  border-color: var(--panel-accent);
+  color: var(--panel-accent);
+}
+
+.project-info-panel__summary {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-block: clamp(14px, 1.8vw, 22px);
+  border-block: 1px solid var(--panel-rule);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.project-info-panel__title {
+  margin: 0;
+  font-size: clamp(1.625rem, 3.1vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.project-info-panel__description {
+  margin: 0;
+  color: #d3ddce;
+  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  line-height: 1.5;
+}
+
+.project-info-panel__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: var(--panel-accent);
+  color: #141b0d;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.project-info-panel__link svg {
+  flex: none;
+  transition: transform 160ms ease;
+}
+
+.project-info-panel__link:hover {
+  background: #ddff9c;
+}
+
+.project-info-panel__link:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.project-info-panel :is(button, a):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.project-info-panel__summary button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Keep in sync with the compact framing in posterView.ts. */
+@media (max-width: 720px) {
+  .project-info-panel {
+    --panel-inset: clamp(10px, 3.5vw, 20px);
+    --panel-bottom: max(var(--panel-inset), env(safe-area-inset-bottom));
+    --panel-slide: translateY(10px);
+
+    top: auto;
+    right: max(var(--panel-inset), env(safe-area-inset-right));
+    bottom: var(--panel-bottom);
+    left: max(var(--panel-inset), env(safe-area-inset-left));
+    width: auto;
+    translate: none;
+  }
+
+  .project-info-panel__content {
+    gap: 10px;
+    /* The compact poster slot ends at mid-screen. */
+    max-height: min(46dvh, calc(50dvh - var(--panel-bottom) - var(--panel-poster-gap)));
+    padding: 12px 16px;
+  }
+
+  .project-info-panel__summary {
+    gap: 8px;
+    padding-block: 10px;
+    scrollbar-width: none;
+  }
+
+  .project-info-panel__summary::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-info-panel,
+  .project-info-panel__close,
+  .project-info-panel__link,
+  .project-info-panel__link svg {
+    transition: none;
+  }
+
+  .project-info-panel__link:hover svg {
+    transform: none;
+  }
+}

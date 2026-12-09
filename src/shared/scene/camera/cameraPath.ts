@@ -1,10 +1,12 @@
-import { Mesh, Raycaster, Vector3, type Material, type Object3D } from "three";
+import { CurvePath, LineCurve3, Mesh, QuadraticBezierCurve3, Raycaster, Vector3, type Material, type Object3D } from "three";
 
 const clearance = 0.4;
 const floorY = 0.4;
 const ceilingY = 2.05;
 const rayNear = 0.05;
 const endSlack = 0.12;
+const cornerSamples = 6;
+const cornerTrimFractions = [0.35, 0.175, 0.0875];
 
 const raycaster = new Raycaster();
 const direction = new Vector3();
@@ -40,15 +42,15 @@ export function collectBlockers(root: Object3D): Mesh[] {
   return meshes;
 }
 
-function segmentClear(from: Vector3, to: Vector3, blockers: Mesh[]): boolean {
+function segmentClear(from: Vector3, to: Vector3, blockers: Mesh[], near = rayNear, slack = endSlack): boolean {
   direction.subVectors(to, from);
   const distance = direction.length();
   if (distance < 1e-4) {
     return true;
   }
   direction.multiplyScalar(1 / distance);
-  const far = distance - endSlack;
-  if (far <= rayNear) {
+  const far = distance - slack;
+  if (far <= near) {
     return true;
   }
 
@@ -74,7 +76,7 @@ function segmentClear(from: Vector3, to: Vector3, blockers: Mesh[]): boolean {
       origin.addScaledVector(axis, amount);
     }
     raycaster.set(origin, direction);
-    raycaster.near = rayNear;
+    raycaster.near = near;
     raycaster.far = far;
     const hit = raycaster.intersectObjects(blockers, false)[0];
     if (hit) {
@@ -131,4 +133,58 @@ export function planCameraPath(start: Vector3, end: Vector3, blockers: Mesh[]): 
   }
 
   return [start.clone(), end.clone()];
+}
+
+function isCornerClear(curve: QuadraticBezierCurve3, blockers: Mesh[]): boolean {
+  const previous = curve.v0.clone();
+  const next = new Vector3();
+  for (let index = 1; index <= cornerSamples; index += 1) {
+    curve.getPoint(index / cornerSamples, next);
+    if (!segmentClear(previous, next, blockers, 0, 0)) {
+      return false;
+    }
+    previous.copy(next);
+  }
+  return true;
+}
+
+function roundCorner(
+  before: Vector3,
+  corner: Vector3,
+  after: Vector3,
+  blockers: Mesh[],
+): QuadraticBezierCurve3 | null {
+  const incomingLength = before.distanceTo(corner);
+  const outgoingLength = corner.distanceTo(after);
+  if (incomingLength === 0 || outgoingLength === 0) {
+    return null;
+  }
+
+  for (const fraction of cornerTrimFractions) {
+    const trim = Math.min(incomingLength, outgoingLength) * fraction;
+    const enter = corner.clone().lerp(before, trim / incomingLength);
+    const exit = corner.clone().lerp(after, trim / outgoingLength);
+    const curve = new QuadraticBezierCurve3(enter, corner, exit);
+    if (isCornerClear(curve, blockers)) {
+      return curve;
+    }
+  }
+  return null;
+}
+
+export function roundCameraPath(points: readonly Vector3[], blockers: Mesh[]): CurvePath<Vector3> {
+  const path = new CurvePath<Vector3>();
+  const waypoints = points.filter((point, index) => index === 0 || !point.equals(points[index - 1]));
+  let start = waypoints[0];
+  for (let index = 1; index < waypoints.length - 1; index += 1) {
+    const corner = waypoints[index];
+    const curve = roundCorner(waypoints[index - 1], corner, waypoints[index + 1], blockers);
+    path.add(new LineCurve3(start, curve?.v0 ?? corner));
+    if (curve) {
+      path.add(curve);
+    }
+    start = curve?.v2 ?? corner;
+  }
+  path.add(new LineCurve3(start, waypoints[waypoints.length - 1]));
+  return path;
 }

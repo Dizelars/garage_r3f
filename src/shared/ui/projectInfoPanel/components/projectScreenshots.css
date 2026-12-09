@@ -1,0 +1,109 @@
+.project-screenshots {
+  --screenshot-ratio: 1.9;
+  --screenshot-max-height: clamp(88px, 36dvh, 20rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  justify-self: start;
+  width: 100%;
+  max-width: calc(var(--screenshot-ratio) * var(--screenshot-max-height));
+}
+
+.project-screenshots__viewport {
+  display: flex;
+  width: 100%;
+  aspect-ratio: var(--screenshot-ratio);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--panel-rule);
+  border-radius: 4px;
+  background: #0a0e0b;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.project-screenshots__image {
+  flex: 0 0 100%;
+  min-width: 0;
+  width: 100%;
+  object-fit: contain;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  user-select: none;
+}
+
+.project-screenshots__controls,
+.project-screenshots__indicators {
+  display: flex;
+  align-items: center;
+}
+
+.project-screenshots__controls {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.project-screenshots__arrow,
+.project-screenshots__indicator {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #d3ddce;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.project-screenshots__arrow {
+  border-color: var(--panel-rule);
+}
+
+.project-screenshots__arrow:hover {
+  border-color: var(--panel-accent);
+  background: rgb(201 250 104 / 8%);
+  color: var(--panel-accent);
+}
+
+.project-screenshots__indicator {
+  width: 24px;
+}
+
+.project-screenshots__indicator::before {
+  width: 14px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 2px;
+  opacity: 0.45;
+  content: "";
+}
+
+.project-screenshots__indicator:is([aria-current], :hover) {
+  color: var(--panel-accent);
+}
+
+.project-screenshots__indicator:is([aria-current], :hover)::before {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .project-screenshots {
+    --screenshot-max-height: clamp(88px, 24dvh, 12.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-screenshots__viewport {
+    scroll-behavior: auto;
+  }
+
+  .project-screenshots__arrow,
+  .project-screenshots__indicator {
+    transition: none;
+  }
+}

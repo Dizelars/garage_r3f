@@ -8,8 +8,13 @@ export type CameraFit = {
   lock?: CameraLock | null;
 };
 
+export type CameraFocusOptions = {
+  animate?: boolean;
+  onRest?: () => void;
+};
+
 export type CameraEvent =
-  | { kind: "focus"; token: number; shot: CameraShot; lock: CameraLock | null }
+  | { kind: "focus"; token: number; shot: CameraShot; lock: CameraLock | null; options: CameraFocusOptions }
   | { kind: "fit"; token: number; fit: CameraFit }
   | { kind: "release"; token: number };
 
@@ -22,9 +27,9 @@ function emit(event: CameraEvent): void {
   });
 }
 
-export function focusCamera(shot: CameraShot, lock: CameraLock | null = null): void {
+export function focusCamera(shot: CameraShot, lock: CameraLock | null = null, options: CameraFocusOptions = {}): void {
   token += 1;
-  emit({ kind: "focus", token, shot, lock });
+  emit({ kind: "focus", token, shot, lock, options });
 }
 
 export function fitCamera(target: Object3D | Box3, options: Omit<CameraFit, "target"> = {}): void {

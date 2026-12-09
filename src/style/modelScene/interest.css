@@ -63,6 +63,17 @@
     border-color: #62a744;
 }
 
+.scene-lights:has(~ .project-info-panel--open) {
+    bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 720px) {
+    .scene-lights:has(~ .project-info-panel--open) {
+        top: max(16px, env(safe-area-inset-top));
+        bottom: auto;
+    }
+}
+
 .interest-point-wrap {
     pointer-events: none !important;
 }
