@@ -206,8 +206,7 @@ export function GarageScene({
         {config.reflection ? <DockReflection reflection={config.reflection} /> : null} */}
           <SceneEnvironment config={config} lightsOn={lightsOn} />
           <Suspense fallback={null}>
-            {/* <GarageRoom lightsOn={lightsOn} /> */}
-            <GarageRoom lightsOn={false} />
+            <GarageRoom lightsOn={lightsOn} />
             <VehicleModel
               config={config}
               animationPlaying={animationPlaying}

@@ -2,7 +2,6 @@ import {
   Euler,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   Object3D,
   Quaternion,
   SphereGeometry,
@@ -11,6 +10,7 @@ import {
   Vector3,
 } from "three";
 import { keepSource, spotPoses, spotSources, type SpotLightPose } from "./garageLights";
+import { attachCeilingLampFace, createCeilingLampFace } from "./ceilingLampFace";
 import { attachHiddenRig } from "./rigUserData";
 import "./helperClonePatch";
 import {
@@ -23,7 +23,6 @@ import {
   spotPenumbra,
 } from "../garage/garageTune";
 
-const ledDrop = 0.02;
 const toRad = Math.PI / 180;
 const toDeg = 180 / Math.PI;
 const grabGeometry = new SphereGeometry(0.18, 16, 12);
@@ -50,7 +49,6 @@ export type SpotRig = {
   id: string;
   name: string;
   light: SpotLight;
-  led: MeshStandardMaterial | null;
   helper: SpotLightHelper | null;
   grab: Mesh | null;
   tune: SpotTune;
@@ -61,50 +59,6 @@ export type SpotRig = {
   readTransform: () => void;
   commit: () => void;
 };
-
-function findLed(node: Object3D): Mesh | null {
-  let found: Mesh | null = null;
-  const visit = (mesh: Mesh) => {
-    const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    if (list.some((material) => material.name === "Led")) {
-      found = mesh;
-    }
-  };
-  if (node instanceof Mesh) {
-    visit(node);
-  }
-  node.traverse((child) => {
-    if (child !== node && child instanceof Mesh) {
-      visit(child);
-    }
-  });
-  return found;
-}
-
-function exposeLed(mesh: Mesh): MeshStandardMaterial | null {
-  const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-  const led = list.find((material) => material instanceof MeshStandardMaterial && material.name === "Led");
-  if (!(led instanceof MeshStandardMaterial)) {
-    return null;
-  }
-  if (mesh.userData.ledDropped !== true) {
-    mesh.position.y -= ledDrop;
-    mesh.userData.ledDropped = true;
-  }
-  led.emissive.set("#ffffff");
-  led.toneMapped = false;
-  return led;
-}
-
-function ownLed(mesh: Mesh, shared: MeshStandardMaterial): MeshStandardMaterial {
-  const copy = shared.clone();
-  if (Array.isArray(mesh.material)) {
-    mesh.material = mesh.material.map((material) => material === shared ? copy : material);
-  } else {
-    mesh.material = copy;
-  }
-  return copy;
-}
 
 function applySpotPose(tune: SpotTune, pose: SpotLightPose | undefined): void {
   if (!pose) {
@@ -154,23 +108,15 @@ function createTune(): SpotTune {
   };
 }
 
-export function attachSpotLights(root: Object3D): SpotRig[] {
+export function attachSpotLights(root: Object3D): { spots: SpotRig[]; lampFace: MeshBasicMaterial } {
   const rigs: SpotRig[] = [];
+  const lampFace = createCeilingLampFace();
 
   root.traverse((child) => {
     if (!child.name.startsWith("Ceilinglight_")) {
       return;
     }
-    const mesh = findLed(child);
-    if (!mesh) {
-      return;
-    }
-    const foundLed = exposeLed(mesh);
-    const led = foundLed ? ownLed(mesh, foundLed) : null;
-    if (!keepSource(child.name, spotSources)) {
-      if (led) {
-        led.emissiveIntensity = 0;
-      }
+    if (!attachCeilingLampFace(child, lampFace) || !keepSource(child.name, spotSources)) {
       return;
     }
 
@@ -200,7 +146,7 @@ export function attachSpotLights(root: Object3D): SpotRig[] {
     target.position.set(0, -1, 0);
     light.add(target);
     light.target = target;
-    child.add(light);
+    // child.add(light);
 
     const pick: Object3D[] = [];
     let helper: SpotLightHelper | null = null;
@@ -226,7 +172,6 @@ export function attachSpotLights(root: Object3D): SpotRig[] {
       id: child.name,
       name: child.name,
       light,
-      led,
       helper,
       grab,
       tune,
@@ -250,11 +195,11 @@ export function attachSpotLights(root: Object3D): SpotRig[] {
   });
 
   rigs.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-  return rigs;
+  return { spots: rigs, lampFace };
 }
 
-export function applySpotRig(rig: SpotRig, level: number, glow: number): void {
-  const { light, led, helper, grab, tune } = rig;
+export function applySpotRig(rig: SpotRig, level: number): void {
+  const { light, helper, grab, tune } = rig;
   const power = tune.enabled ? 1 : 0;
   if (!rig.dragging) {
     light.position.set(tune.position[0], tune.position[1], tune.position[2]);
@@ -266,9 +211,6 @@ export function applySpotRig(rig: SpotRig, level: number, glow: number): void {
     light.color.set(tune.color);
   }
   light.intensity = Math.max(level, 0) * Math.max(tune.intensity, 0) * power;
-  if (led) {
-    led.emissiveIntensity = Math.max(level, 0) * Math.max(glow, 0) * power;
-  }
   if (helper) {
     helper.visible = tune.helper;
     light.target.getWorldPosition(beam);

@@ -1,17 +1,25 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { MathUtils } from "three";
+import { ConcreteFloorPreview } from "./ConcreteFloorPreview";
+import { FloorDebug } from "./FloorDebug";
+import { concreteFloorSettings } from "./concreteFloorPreset";
+import { prepareFloor } from "./floorMaterial";
 // import { CoddLogos } from "./CoddLogo";
-import { GarageDebug } from "./GarageDebug";
-import { LightPointer } from "../lights/LightPointer";
-import { NeonPivot } from "../lights/NeonPivot";
-import { createCeilingTune, fadeSeconds, roomPosition, type CeilingTune } from "./garageTune";
+// import { GarageDebug } from "./GarageDebug";
+// import { LightPointer } from "../lights/LightPointer";
+// import { NeonPivot } from "../lights/NeonPivot";
+import { createCeilingTune, lightFadeSeconds, roomPosition } from "./garageTune";
 import { applyNeonRig, attachNeonLights } from "../lights/neonLights";
+import { applyCeilingLampFace } from "shared/scene/lights/ceilingLampFace";
 import { patchEnvProjection } from "../environment/envProjection";
 import { applySpotRig, attachSpotLights } from "../lights/spotLights";
 
-const garageUrl = "models/garage/gltf_logo_glow_darken/Garage_logo_glow_restored_floor.gltf";
+const garageUrl = "models/garage/gltf_new_texture/Garage_logo_glow_restored_floor.gltf";
 const draco = "/draco/";
+// Only the environment lights the room; these rigs are kept for debugging.
+const directLightLevel = 0;
 
 export function GarageRoom({ lightsOn }: { lightsOn: boolean }) {
   const scene = useThree((state) => state.scene);
@@ -20,20 +28,21 @@ export function GarageRoom({ lightsOn }: { lightsOn: boolean }) {
   const built = useMemo(() => {
     const root = gltf.scene.clone(true);
     root.position.set(roomPosition[0], roomPosition[1], roomPosition[2]);
-    const spots = attachSpotLights(root);
+    const { spots, lampFace } = attachSpotLights(root);
     const neons = attachNeonLights(root);
-    return { root, spots, neons };
+    const floor = prepareFloor(root);
+    return { root, spots, lampFace, neons, floor };
   }, [gltf.scene]);
 
-  const ceilingRef = useRef<CeilingTune>(ceiling);
-  ceilingRef.current = ceiling;
   const master = useRef(lightsOn ? 1 : 0);
-  const lightsOnRef = useRef(lightsOn);
-  lightsOnRef.current = lightsOn;
 
   useLayoutEffect(() => {
     patchEnvProjection(built.root);
-  }, [built.root]);
+    return () => {
+      built.floor.dispose();
+      built.lampFace.dispose();
+    };
+  }, [built]);
 
   useLayoutEffect(() => {
     const helpers = built.spots.flatMap((spot) => (spot.helper ? [spot.helper] : []));
@@ -55,17 +64,16 @@ export function GarageRoom({ lightsOn }: { lightsOn: boolean }) {
   }, [built.spots, scene]);
 
   useFrame((_, delta) => {
-    const tune = ceilingRef.current;
-    const destination = lightsOnRef.current ? 1 : 0;
-    const blend = 1 - Math.exp(-delta / fadeSeconds);
-    master.current += (destination - master.current) * blend;
-    const level = tune.followSwitch ? master.current : 1;
+    const destination = lightsOn ? 1 : 0;
+    const step = delta / lightFadeSeconds;
+    master.current += MathUtils.clamp(destination - master.current, -step, step);
+    applyCeilingLampFace(built.lampFace, ceiling.followSwitch ? master.current : 1, ceiling.led);
 
     built.spots.forEach((spot) => {
-      applySpotRig(spot, level, tune.led);
+      applySpotRig(spot, directLightLevel);
     });
     built.neons.forEach((neon) => {
-      applyNeonRig(neon, level);
+      applyNeonRig(neon, directLightLevel);
     });
   });
 
@@ -77,6 +85,13 @@ export function GarageRoom({ lightsOn }: { lightsOn: boolean }) {
           <NeonPivot key={neon.id} rig={neon} />
         )) : null} */}
       </primitive>
+      {built.floor.materials.length > 0 ? (
+        import.meta.env.DEV ? (
+          <FloorDebug materials={built.floor.materials} />
+        ) : (
+          <ConcreteFloorPreview materials={built.floor.materials} settings={concreteFloorSettings} />
+        )
+      ) : null}
       {/* {import.meta.env.DEV ? (
         <>
       <LightPointer />
