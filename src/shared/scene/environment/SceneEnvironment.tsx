@@ -5,11 +5,11 @@ import { useCurrentSheet } from "@theatre/r3f";
 import { types } from "@theatre/core";
 import { button, useControls } from "leva";
 import type { SceneConfig } from "entities/model/types";
+import { lightFadeSeconds } from "shared/scene/garage/garageTune";
 import { copyJson, round } from "../debug/copyJson";
 import { setEnvProjection } from "./envProjection";
 
 const environmentYaw: [number, number, number] = [0, Math.PI / 2, 0];
-const fadeSeconds = 1;
 const groundScale = 50;
 
 type GroundTune = {
@@ -54,7 +54,7 @@ function EnvironmentIntensity({ lightsOn, base }: { lightsOn: boolean; base: num
     if (distance === 0) {
       return;
     }
-    const step = delta / fadeSeconds;
+    const step = delta / lightFadeSeconds;
     fade.current = Math.abs(distance) <= step
       ? destination
       : fade.current + Math.sign(distance) * step;

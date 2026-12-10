@@ -6,8 +6,8 @@ export const spotAngle = Math.PI / 3;
 export const spotPenumbra = 0.6;
 export const spotDecay = 2;
 export const spotOffset: [number, number, number] = [0, -0.08, 0];
-export const lampGlow = 1;
-export const fadeSeconds = 2;
+export const lampGlow = 1.7;
+export const lightFadeSeconds = 1;
 
 export type CeilingTune = {
   led: number;

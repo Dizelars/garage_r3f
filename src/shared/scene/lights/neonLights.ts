@@ -222,7 +222,7 @@ export function attachNeonLights(root: Object3D): NeonRig[] {
     pickMesh.visible = import.meta.env.DEV;
     light.add(helper);
     light.add(pickMesh);
-    (child.parent ?? root).add(light);
+    // (child.parent ?? root).add(light);
 
     const emissive = ownEmissive(child, "Neon");
     const tune: NeonTune = {
