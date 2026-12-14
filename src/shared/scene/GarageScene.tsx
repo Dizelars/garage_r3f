@@ -16,6 +16,10 @@ import { Bloom } from "./environment/Bloom";
 // import { ConcreteFloor } from "./environment/ConcreteFloor";
 // import { DockReflection } from "./environment/DockReflection";
 import { GarageRoom } from "./garage/GarageRoom";
+import { ParkingOutline } from "./garage/ParkingOutline";
+import { VideoScreen } from "./garage/VideoScreen";
+import { VideoScreenDebug } from "./garage/VideoScreenDebug";
+import { GarageTools } from "./garage/tools/Tools";
 import { SceneEnvironment } from "./environment/SceneEnvironment";
 import { VehicleModel } from "./vehicle/VehicleModel";
 // import { PointPlacerPanel } from "./points/PointPlacer";
@@ -29,6 +33,7 @@ import type { IntroPhase } from "./intro/introPlayback";
 import { SceneLoadingReporter } from "./loading/SceneLoadingReporter";
 // import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
 import { PromoFrame } from "./promo/PromoFrame";
+import { PromoFrameDebug } from "./promo/PromoFrameDebug";
 import { FluidDisplacementPoster } from "./promo/FluidDisplacementPoster";
 import { promoProjects } from "./promo/promoProjects";
 import { getDesktopPosterLeft } from "./promo/utils/posterView";
@@ -45,6 +50,18 @@ import {
 if (import.meta.env.DEV) {
   import("./camera/theatreStudio");
 }
+
+const ScenePromoFrame = import.meta.env.DEV ? PromoFrameDebug : PromoFrame;
+const SceneVideoScreen = import.meta.env.DEV ? VideoScreenDebug : VideoScreen;
+
+// Задняя стена, левая зона панелей (красная рамка на референсе). Подгони через Leva в DEV.
+const garageVideoScreen = {
+  src: "media/video/main_desctop.mp4",
+  width: 2.2,
+  height: 1.24,
+  position: [-2.79, 1.106, -0.454] as [number, number, number],
+  rotation: [0, Math.PI / 2, 0] as [number, number, number],
+};
 
 type ProjectSelection = {
   projectId: string;
@@ -206,7 +223,20 @@ export function GarageScene({
         {config.reflection ? <DockReflection reflection={config.reflection} /> : null} */}
           <SceneEnvironment config={config} lightsOn={lightsOn} />
           <Suspense fallback={null}>
-            <GarageRoom lightsOn={lightsOn} />
+            <GarageRoom
+              lightsOn={lightsOn}
+              floorContent={config.floor?.parkingOutline ? (
+                <group position={[config.modelPosition[0], 0, config.modelPosition[2]]}>
+                  <Suspense fallback={null}>
+                    <ParkingOutline {...config.floor.parkingOutline} />
+                  </Suspense>
+                </group>
+              ) : null}
+            />
+            <Suspense fallback={null}>
+              <SceneVideoScreen {...garageVideoScreen} />
+            </Suspense>
+            <GarageTools />
             <VehicleModel
               config={config}
               animationPlaying={animationPlaying}
@@ -219,7 +249,7 @@ export function GarageScene({
               onHover={setHover}
             />
             {promoProjects.map(({ info, texture, ...frame }) => (
-              <PromoFrame
+              <ScenePromoFrame
                 key={info.id}
                 {...frame}
                 lightOn={lightsOn}
@@ -228,7 +258,7 @@ export function GarageScene({
                 interactive={introDone && !interiorOpen}
               >
                 <FluidDisplacementPoster url={texture} />
-              </PromoFrame>
+              </ScenePromoFrame>
             ))}
           </Suspense>
           {config.bloomEnabled && config.glow > 0 ? (

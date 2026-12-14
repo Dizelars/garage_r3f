@@ -5,10 +5,12 @@ const floorMaterialName = "Ground";
 
 export function prepareFloor(root: Object3D): {
   materials: MeshStandardMaterial[];
+  surfaceY: number | null;
   dispose: () => void;
 } {
   const materials = new Map<MeshStandardMaterial, MeshStandardMaterial>();
   const geometries = new Map<BufferGeometry, BufferGeometry>();
+  let surfaceY: number | null = null;
 
   function cloneIfFloor(material: Material): Material {
     if (!(material instanceof MeshStandardMaterial) || material.name !== floorMaterialName) {
@@ -45,10 +47,17 @@ export function prepareFloor(root: Object3D): {
 
     object.geometry = geometry;
     object.material = Array.isArray(object.material) ? next : next[0];
+
+    if (geometry.boundingBox && !geometry.boundingBox.isEmpty()) {
+      object.updateWorldMatrix(true, false);
+      const bounds = geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
+      surfaceY = Math.max(surfaceY ?? -Infinity, bounds.max.y);
+    }
   });
 
   return {
     materials: [...materials.values()],
+    surfaceY,
     dispose: () => {
       materials.forEach((material) => material.dispose());
       geometries.forEach((geometry) => geometry.dispose());
