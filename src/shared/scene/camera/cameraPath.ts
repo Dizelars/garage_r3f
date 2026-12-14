@@ -31,10 +31,12 @@ function meshBlocks(mesh: Mesh): boolean {
 export function collectBlockers(root: Object3D): Mesh[] {
   const meshes: Mesh[] = [];
   root.traverse((child) => {
-    if (!(child instanceof Mesh) || !child.visible || !meshBlocks(child)) {
+    if (!(child instanceof Mesh) || !child.visible || child.userData.rig || child.userData.pivot) {
       return;
     }
-    if (child.userData.rig || child.userData.pivot) {
+
+    // Three.js implements wide lines as meshes, but their screen-space raycast needs a camera.
+    if (("isLineSegments2" in child && child.isLineSegments2 === true) || !meshBlocks(child)) {
       return;
     }
     meshes.push(child);

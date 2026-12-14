@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { MathUtils } from "three";
@@ -21,7 +21,7 @@ const draco = "/draco/";
 // Only the environment lights the room; these rigs are kept for debugging.
 const directLightLevel = 0;
 
-export function GarageRoom({ lightsOn }: { lightsOn: boolean }) {
+export function GarageRoom({ lightsOn, floorContent }: { lightsOn: boolean; floorContent?: ReactNode }) {
   const scene = useThree((state) => state.scene);
   const gltf = useGLTF(garageUrl, draco);
   const ceiling = useMemo(() => createCeilingTune(), []);
@@ -85,6 +85,9 @@ export function GarageRoom({ lightsOn }: { lightsOn: boolean }) {
           <NeonPivot key={neon.id} rig={neon} />
         )) : null} */}
       </primitive>
+      {floorContent && built.floor.surfaceY !== null ? (
+        <group position-y={built.floor.surfaceY}>{floorContent}</group>
+      ) : null}
       {built.floor.materials.length > 0 ? (
         import.meta.env.DEV ? (
           <FloorDebug materials={built.floor.materials} />

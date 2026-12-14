@@ -107,13 +107,21 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   },
   pickup: {
     ...garageSky,
-    modelUrl: "models/pickup_animated/untitled.gltf",
+    modelUrl: "models/pickup/untitled.gltf",
     modelScale: 1.2,
     modelPosition: [0, 0, 0],
     modelRotationY: Math.PI,
     skyResolution: 32,
     // minDistance: 2,
-    floor: floor(6, 12, [0.5, 0.5]),
+    floor: {
+      ...floor(6, 12, [0.5, 0.5]),
+      parkingOutline: {
+        width: 1.4,
+        height: 2.5,
+        text: "Дорожный патруль",
+        color: "#f7a808",
+      },
+    },
     animated: false,
     // interestPoints: [
     //   {

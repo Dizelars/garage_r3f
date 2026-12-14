@@ -1,5 +1,12 @@
 export type Vec3 = [number, number, number];
 
+export type ParkingOutlineConfig = {
+  width: number;
+  height: number;
+  text: string;
+  color: string;
+};
+
 export type FloorConfig = {
   radius: number;
   textureSize: number;
@@ -7,6 +14,7 @@ export type FloorConfig = {
   slabs: number;
   y: number;
   normalScale: [number, number];
+  parkingOutline?: ParkingOutlineConfig;
 };
 
 export type ReflectionConfig = {
