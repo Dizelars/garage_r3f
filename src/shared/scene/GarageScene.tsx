@@ -14,6 +14,7 @@ import { ProjectInfoPanel } from "shared/ui/projectInfoPanel/ProjectInfoPanel";
 import { getCameraSettings } from "./camera/camera";
 import { getCameraSheet } from "./camera/theatreCamera";
 import { Bloom } from "./environment/Bloom";
+import { GroundMist } from "./environment/GroundMist";
 // import { ConcreteFloor } from "./environment/ConcreteFloor";
 // import { DockReflection } from "./environment/DockReflection";
 import { GarageRoom } from "./garage/GarageRoom";
@@ -104,10 +105,12 @@ function ResponsiveDistance({ minDistance }: { minDistance: number }) {
       return;
     }
     // Ограничения дистанции временно сняты:
-    // controls.minDistance = minDistance;
-    // controls.maxDistance = getCameraSettings(width).maxDistance;
-    controls.minDistance = 0;
-    controls.maxDistance = Infinity;
+    controls.minDistance = minDistance;
+    controls.maxDistance = getCameraSettings(width).maxDistance;
+    // controls.minDistance = 0;
+    // controls.maxDistance = Infinity;
+    controls.minPolarAngle = Math.PI / 5;
+    controls.maxPolarAngle = Math.PI / 2.05;
   }, [controls, minDistance, width]);
 
   return null;
@@ -307,6 +310,9 @@ export function GarageScene({
               />
             </Suspense>
             <GarageTools />
+            <Suspense fallback={null}>
+              <GroundMist />
+            </Suspense>
             <VehicleModel
               config={config}
               animationPlaying={animationPlaying}
