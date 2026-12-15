@@ -9,7 +9,7 @@ export function VideoScreenDebug({
 }: ComponentProps<typeof VideoScreen>): ReactElement {
   return (
     <MoveableItem path="Гараж.Видеоэкран" position={position} rotation={rotation}>
-      <VideoScreen {...props} />
+      <VideoScreen position={undefined} rotation={undefined} {...props} />
     </MoveableItem>
   );
 }

@@ -186,7 +186,8 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
 
     if (event.kind === "fit") {
       const padding = event.fit.padding ?? 0;
-      void controls.fitToBox(event.fit.target, true, {
+      const animate = event.fit.animate !== false;
+      void controls.fitToBox(event.fit.target, animate, {
         cover: event.fit.cover ?? false,
         paddingLeft: padding,
         paddingRight: padding,
@@ -203,6 +204,7 @@ export function CameraRig({ interactive }: { interactive: boolean }) {
           applyLock(controls, event.fit.lock);
         }
         releaseInput(controls, token);
+        event.fit.onRest?.();
       });
       return;
     }

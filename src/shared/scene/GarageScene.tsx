@@ -8,6 +8,7 @@ import {
 import { SheetProvider } from "@theatre/r3f";
 import { Leva } from "leva";
 import { ACESFilmicToneMapping } from "three";
+import type { ModelId } from "entities/model/pages";
 import type { SceneConfig } from "entities/model/types";
 import { ProjectInfoPanel } from "shared/ui/projectInfoPanel/ProjectInfoPanel";
 import { getCameraSettings } from "./camera/camera";
@@ -79,6 +80,7 @@ type ProjectSelection = {
 
 type GarageSceneProps = {
   config: SceneConfig;
+  modelId: ModelId;
   interiorOpen: boolean;
   sceneScaled: boolean;
   animationPlaying: boolean;
@@ -86,6 +88,7 @@ type GarageSceneProps = {
   pointsVisible: boolean;
   introPhase: IntroPhase;
   onIntroEnd: () => void;
+  onSelectVehicle: (id: ModelId) => void;
 };
 
 function ResponsiveDistance({ minDistance }: { minDistance: number }) {
@@ -110,6 +113,7 @@ function ResponsiveDistance({ minDistance }: { minDistance: number }) {
 
 export function GarageScene({
   config,
+  modelId,
   interiorOpen,
   sceneScaled,
   animationPlaying,
@@ -117,6 +121,7 @@ export function GarageScene({
   pointsVisible,
   introPhase,
   onIntroEnd,
+  onSelectVehicle,
 }: GarageSceneProps) {
   // Запускает загрузку модели раньше, чем поднимутся Canvas и его Suspense-дерево.
   useGLTF.preload(config.modelUrl, config.draco);
@@ -291,7 +296,12 @@ export function GarageScene({
               ) : null}
             />
             <Suspense fallback={null}>
-              <SceneVideoScreen {...garageVideoScreen} />
+              <SceneVideoScreen
+                {...garageVideoScreen}
+                interactive={introDone && !interiorOpen}
+                modelId={modelId}
+                onSelectVehicle={onSelectVehicle}
+              />
             </Suspense>
             <GarageTools />
             <VehicleModel

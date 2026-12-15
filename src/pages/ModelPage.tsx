@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { pages, type ModelId } from "entities/model/pages";
 import type { ModelPageData } from "entities/model/types";
 import { FleetGallery } from "features/gallery/FleetGallery";
 import { ModelHeader } from "features/header/ModelHeader";
@@ -29,6 +30,7 @@ function parkShift(): string {
 }
 
 export function ModelPage({ page }: ModelPageProps) {
+  const [activePage, setActivePage] = useState(page);
   const [sceneStarted, setSceneStarted] = useState(false);
   const [collapsed, setCollapsed] = useState(true);
   const [parkOpen, setParkOpen] = useState(true);
@@ -49,6 +51,18 @@ export function ModelPage({ page }: ModelPageProps) {
     const index = page.gallery.findIndex((slide) => slide.active);
     return index < 0 ? 0 : index;
   });
+
+  const handleSelectVehicle = useCallback((id: ModelId) => {
+    const next = pages[id];
+    setActivePage(next);
+    setInteriorOpen(false);
+    setInteriorLabel(next.interior?.enterLabel ?? "");
+    setAnimationPlaying(false);
+    setPointsVisible(false);
+    const slide = next.gallery.findIndex((item) => item.active);
+    setActiveSlide(slide < 0 ? 0 : slide);
+    window.history.replaceState(null, "", `${id}.html`);
+  }, []);
 
   const togglePark = () => {
     if (parkOpen) {
@@ -139,7 +153,7 @@ export function ModelPage({ page }: ModelPageProps) {
   };
 
   const handleInterior = () => {
-    if (!page.interior || transitioning) {
+    if (!activePage.interior || transitioning) {
       return;
     }
 
@@ -147,7 +161,7 @@ export function ModelPage({ page }: ModelPageProps) {
     setTransitioning(true);
     setSceneScaled(true);
     setOverlayActive(true);
-    setInteriorLabel(opening ? page.interior.exitLabel : page.interior.enterLabel);
+    setInteriorLabel(opening ? activePage.interior.exitLabel : activePage.interior.enterLabel);
 
     window.setTimeout(() => {
       setChromeHidden((value) => !value);
@@ -166,17 +180,17 @@ export function ModelPage({ page }: ModelPageProps) {
         onBackdropReady={() => setSceneStarted(true)}
         onEnter={() => setIntroPhase("playing")}
       />
-      {/* <ModelHeader backHref={page.backHref} /> */}
+      {/* <ModelHeader backHref={activePage.backHref} /> */}
       {/* <TechSpec
-        title={page.title}
-        missionHtml={page.missionHtml}
-        outfit={page.outfit}
+        title={activePage.title}
+        missionHtml={activePage.missionHtml}
+        outfit={activePage.outfit}
         collapsed={collapsed}
         hidden={chromeHidden}
         onToggle={toggleSpecs}
       /> */}
       {/* <FleetGallery
-        slides={page.gallery}
+        slides={activePage.gallery}
         hidden={chromeHidden}
         sliderHidden={sliderHidden}
         transform={parkTransform}
@@ -188,25 +202,26 @@ export function ModelPage({ page }: ModelPageProps) {
       <SceneControls
         chromeHidden={chromeHidden}
         introReady={introPhase === "done"}
-        pointsAvailable={Boolean(page.scene.interestPoints?.length)}
+        pointsAvailable={Boolean(activePage.scene.interestPoints?.length)}
         pointsVisible={pointsVisible}
         onPointsToggle={() => setPointsVisible((value) => !value)}
-        animationAvailable={Boolean(page.scene.animated)}
+        animationAvailable={Boolean(activePage.scene.animated)}
         animationPlaying={animationPlaying}
         onAnimationToggle={() => setAnimationPlaying((value) => !value)}
         lightsOn={lightsOn}
         onLightsToggle={() => setLightsOn((value) => !value)}
-        interiorAvailable={Boolean(page.interior)}
+        interiorAvailable={Boolean(activePage.interior)}
         interiorOpen={interiorOpen}
         interiorLabel={interiorLabel}
         onInteriorClick={handleInterior}
-        arSrc={page.arSrc}
-        qrSrc={page.qrSrc}
+        arSrc={activePage.arSrc}
+        qrSrc={activePage.qrSrc}
       />
       {sceneStarted ? (
         <Suspense fallback={null}>
           <GarageScene
-            config={page.scene}
+            config={activePage.scene}
+            modelId={activePage.id as ModelId}
             interiorOpen={interiorOpen}
             sceneScaled={sceneScaled}
             animationPlaying={animationPlaying && !interiorOpen}
@@ -214,11 +229,12 @@ export function ModelPage({ page }: ModelPageProps) {
             pointsVisible={pointsVisible}
             introPhase={introPhase}
             onIntroEnd={() => setIntroPhase("done")}
+            onSelectVehicle={handleSelectVehicle}
           />
         </Suspense>
       ) : null}
       <div id="overlay" className={overlayActive ? "active" : undefined} />
-      {page.panorama ? <Panorama tour={page.panorama} active={interiorOpen} /> : null}
+      {activePage.panorama ? <Panorama tour={activePage.panorama} active={interiorOpen} /> : null}
     </>
   );
 }

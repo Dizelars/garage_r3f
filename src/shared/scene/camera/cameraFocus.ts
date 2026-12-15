@@ -6,6 +6,8 @@ export type CameraFit = {
   cover?: boolean;
   padding?: number;
   lock?: CameraLock | null;
+  animate?: boolean;
+  onRest?: () => void;
 };
 
 export type CameraFocusOptions = {
@@ -42,6 +44,8 @@ export function fitCamera(target: Object3D | Box3, options: Omit<CameraFit, "tar
       cover: options.cover,
       padding: options.padding,
       lock: options.lock ?? null,
+      animate: options.animate,
+      onRest: options.onRest,
     },
   });
 }
