@@ -22,6 +22,7 @@ import { VideoScreen } from "./garage/VideoScreen";
 import { VideoScreenDebug } from "./garage/VideoScreenDebug";
 import { GarageTools } from "./garage/tools/Tools";
 import { envIntensityMax, envIntensityMin, SceneEnvironment } from "./environment/SceneEnvironment";
+import { TheatreEnvironmentRig } from "./environment/TheatreEnvironmentRig";
 import { VehicleModel } from "./vehicle/VehicleModel";
 import { PointPlacerPanel } from "./points/PointPlacer";
 import { CameraRig } from "./camera/CameraRig";
@@ -29,6 +30,7 @@ import { CameraDebug } from "./camera/CameraDebug";
 import { TheatreCameraRig } from "./camera/TheatreCameraRig";
 import { LockedControlsUpdate } from "./camera/LockedControlsUpdate";
 import { sceneControls } from "./camera/sceneControls";
+import { SceneLightDriver } from "./lights/SceneLightDriver";
 import { IntroSequence } from "./intro/IntroSequence";
 import type { IntroPhase } from "./intro/introPlayback";
 import { SceneLoadingReporter } from "./loading/SceneLoadingReporter";
@@ -277,20 +279,21 @@ export function GarageScene({
           <CameraRig interactive={introDone && !interiorOpen} />
           {import.meta.env.DEV ? <CameraDebug /> : null}
           <TheatreCameraRig />
+          <TheatreEnvironmentRig />
+          <SceneLightDriver lightsOn={lightsOn} />
           <IntroSequence
             playing={introPhase === "playing"}
             onEnd={onIntroEnd}
           />
           {/* {config.floor ? <ConcreteFloor floor={config.floor} /> : null}
         {config.reflection ? <DockReflection reflection={config.reflection} /> : null} */}
-          <SceneEnvironment config={config} lightsOn={lightsOn} />
+          <SceneEnvironment config={config} />
           <Suspense fallback={null}>
             <GarageRoom
-              lightsOn={lightsOn}
               floorContent={config.floor?.parkingOutline ? (
                 <group position={[config.modelPosition[0], 0, config.modelPosition[2]]}>
                   <Suspense fallback={null}>
-                    <ParkingOutline {...config.floor.parkingOutline} lightsOn={lightsOn} />
+                    <ParkingOutline {...config.floor.parkingOutline} />
                   </Suspense>
                 </group>
               ) : null}
@@ -306,7 +309,6 @@ export function GarageScene({
             <GarageTools />
             <VehicleModel
               config={config}
-              lightsOn={lightsOn}
               animationPlaying={animationPlaying}
               showInterestPoints={introDone && !interiorOpen && pointsVisible}
               placing={placingActive}
@@ -320,7 +322,7 @@ export function GarageScene({
               <ScenePromoFrame
                 key={info.id}
                 {...frame}
-                lightOn={lightsOn}
+                lightOn
                 projectId={info.id}
                 onProjectFocusChange={handleProjectFocusChange}
                 interactive={introDone && !interiorOpen}

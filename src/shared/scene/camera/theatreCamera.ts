@@ -10,6 +10,7 @@ export const sheetName = "Scene";
 
 export const cameraKey = "camera";
 export const cameraTargetKey = "cameraTarget";
+export const environmentKey = "environment";
 
 export type CameraPose = {
   position: [number, number, number];

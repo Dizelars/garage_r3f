@@ -1,7 +1,7 @@
-import { useMemo, useRef, type ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Mesh, MeshStandardMaterial, type Material, type Object3D } from "three";
-import { lightFadeSeconds } from "../garage/garageTune";
+import { getHeadlightLevel } from "../lights/sceneLightMaster";
 
 type LampMat = {
   material: MeshStandardMaterial;
@@ -42,39 +42,25 @@ function collectLampMaterials(root: Object3D, names: string[]): LampMat[] {
 }
 
 /**
- * Гасит emissive фар/стопов при включённом свете гаража (lightsOn),
- * включает обратно в тёмном режиме — синхронно с лучами фар.
+ * Emissive фар/стопов зеркалит уровень фар: ярко в темноте, гаснет при светлом гараже.
  */
 export function VehicleLampEmissive({
   model,
   materialNames,
-  lightsOn,
 }: {
   model: Object3D;
   materialNames: string[];
-  lightsOn: boolean;
 }): ReactElement | null {
   const lamps = useMemo(
     () => (materialNames.length > 0 ? collectLampMaterials(model, materialNames) : []),
     [model, materialNames],
   );
-  const fade = useRef(lightsOn ? 0 : 1);
-  const lightsOnRef = useRef(lightsOn);
-  lightsOnRef.current = lightsOn;
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     if (lamps.length === 0) {
       return;
     }
-    const destination = lightsOnRef.current ? 0 : 1;
-    const distance = destination - fade.current;
-    if (distance !== 0) {
-      const step = delta / lightFadeSeconds;
-      fade.current = Math.abs(distance) <= step
-        ? destination
-        : fade.current + Math.sign(distance) * step;
-    }
-    const level = fade.current;
+    const level = getHeadlightLevel();
     for (const lamp of lamps) {
       lamp.material.emissiveIntensity = lamp.emissiveOn * level;
     }

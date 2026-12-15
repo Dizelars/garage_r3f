@@ -5,6 +5,7 @@ import { FleetGallery } from "features/gallery/FleetGallery";
 import { ModelHeader } from "features/header/ModelHeader";
 import { Panorama } from "features/panorama/Panorama";
 import { TechSpec } from "features/specs/TechSpec";
+import { useSceneAudio } from "features/audio/useSceneAudio";
 import { SceneControls } from "features/scene/SceneControls";
 import { ModelLoader } from "features/loader/ModelLoader";
 import type { IntroPhase } from "shared/scene/intro/introPlayback";
@@ -51,6 +52,7 @@ export function ModelPage({ page }: ModelPageProps) {
     const index = page.gallery.findIndex((slide) => slide.active);
     return index < 0 ? 0 : index;
   });
+  const { playing: audioPlaying, start: startAudio, toggle: toggleAudio } = useSceneAudio();
 
   const handleSelectVehicle = useCallback((id: ModelId) => {
     const next = pages[id];
@@ -178,7 +180,10 @@ export function ModelPage({ page }: ModelPageProps) {
       <ModelLoader
         title={loaderTitle}
         onBackdropReady={() => setSceneStarted(true)}
-        onEnter={() => setIntroPhase("playing")}
+        onEnter={() => {
+          setIntroPhase("playing");
+          startAudio();
+        }}
       />
       {/* <ModelHeader backHref={activePage.backHref} /> */}
       {/* <TechSpec
@@ -210,6 +215,8 @@ export function ModelPage({ page }: ModelPageProps) {
         onAnimationToggle={() => setAnimationPlaying((value) => !value)}
         lightsOn={lightsOn}
         onLightsToggle={() => setLightsOn((value) => !value)}
+        audioPlaying={audioPlaying}
+        onAudioToggle={toggleAudio}
         interiorAvailable={Boolean(activePage.interior)}
         interiorOpen={interiorOpen}
         interiorLabel={interiorLabel}

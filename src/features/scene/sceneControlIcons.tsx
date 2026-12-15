@@ -113,6 +113,35 @@ export function InteriorExitIcon({ className }: IconProps) {
   );
 }
 
+export function SoundOnIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4.5 9.25h2.35L11.2 6.1a.75.75 0 0 1 1.2.6v10.6a.75.75 0 0 1-1.2.6L6.85 14.75H4.5A1.25 1.25 0 0 1 3.25 13.5v-2.5C3.25 9.81 3.81 9.25 4.5 9.25Z"
+        fill="currentColor"
+      />
+      <path
+        d="M14.6 9.15a3.1 3.1 0 0 1 0 5.7M16.85 7.1a5.6 5.6 0 0 1 0 9.8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function SoundOffIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4.5 9.25h2.35L11.2 6.1a.75.75 0 0 1 1.2.6v10.6a.75.75 0 0 1-1.2.6L6.85 14.75H4.5A1.25 1.25 0 0 1 3.25 13.5v-2.5C3.25 9.81 3.81 9.25 4.5 9.25Z"
+        fill="currentColor"
+      />
+      <path d="M5 5l14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function ArIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>

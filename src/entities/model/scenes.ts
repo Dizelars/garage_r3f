@@ -24,7 +24,7 @@ const garageSky = {
   skyHeight: 2.5,
   skyRadius: 20,
   skyResolution: 17,
-  environmentIntensity: 0.85,
+  environmentIntensity: 0.8,
   toneMappingExposure: 1.4,
   bloomEnabled: true,
   glow: 0.01,
@@ -36,7 +36,7 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   moto: {
     ...garageSky,
     modelUrl: "models/moto/moto.gltf",
-    modelScale: 2.6,
+    modelScale: 1,
     modelPosition: [0.03, 0, 0],
     modelRotationY: -3.14,
     skyHeight: 2,

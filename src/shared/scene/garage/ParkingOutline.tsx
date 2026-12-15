@@ -5,7 +5,7 @@ import { Color, type Mesh, type MeshStandardMaterial } from "three";
 import moscowSans from "/fonts/MoscowSansRegular.ttf?url";
 import type { ParkingOutlineConfig } from "entities/model/types";
 import { envIntensityMax, envIntensityMin } from "../environment/SceneEnvironment";
-import { lightFadeSeconds } from "./garageTune";
+import { getGarageLightLevel } from "../lights/sceneLightMaster";
 import { createParkingOutlineShapes } from "./parkingOutlineShapes";
 
 const lineWidthRatio = 0.03;
@@ -28,8 +28,7 @@ export function ParkingOutline({
   height,
   text,
   color,
-  lightsOn = true,
-}: ParkingOutlineConfig & { lightsOn?: boolean }): ReactElement {
+}: ParkingOutlineConfig): ReactElement {
   const label = text.trim().replace(/\s+/g, " ");
   const [labelWidth, setLabelWidth] = useState(0);
   const lineWidth = Math.min(width, height) * lineWidthRatio;
@@ -45,20 +44,9 @@ export function ParkingOutline({
   const textMesh = useRef<TroikaText>(null);
   // Troika подменяет material на derived — правим только его.
   const textMaterial = useRef<MeshStandardMaterial | null>(null);
-  const fade = useRef(lightsOn ? 1 : 0);
-  const lightsOnRef = useRef(lightsOn);
-  lightsOnRef.current = lightsOn;
 
-  useFrame((_, delta) => {
-    const destination = lightsOnRef.current ? 1 : 0;
-    const distance = destination - fade.current;
-    if (distance !== 0) {
-      const step = delta / lightFadeSeconds;
-      fade.current = Math.abs(distance) <= step
-        ? destination
-        : fade.current + Math.sign(distance) * step;
-    }
-    const level = fade.current;
+  useFrame(() => {
+    const level = getGarageLightLevel();
     if (shapeMaterial.current) {
       shapeMaterial.current.emissiveIntensity = shapeEmissiveOn * level;
     }
@@ -90,7 +78,7 @@ export function ParkingOutline({
           ref={shapeMaterial}
           color={color}
           emissive={color}
-          emissiveIntensity={shapeEmissiveOn * fade.current}
+          emissiveIntensity={0}
           depthWrite={false}
           polygonOffset
           polygonOffsetFactor={-2}
@@ -115,7 +103,7 @@ export function ParkingOutline({
           <meshStandardMaterial
             color={color}
             emissive={color}
-            emissiveIntensity={textEmissiveOn * fade.current}
+            emissiveIntensity={0}
             depthWrite={false}
             polygonOffset
             polygonOffsetFactor={-2}

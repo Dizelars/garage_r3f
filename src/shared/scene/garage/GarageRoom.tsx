@@ -1,7 +1,6 @@
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, type ReactNode } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { MathUtils } from "three";
 import { ConcreteFloorPreview } from "./ConcreteFloorPreview";
 import { FloorDebug } from "./FloorDebug";
 import { concreteFloorSettings } from "./concreteFloorPreset";
@@ -10,9 +9,10 @@ import { prepareFloor } from "./floorMaterial";
 // import { GarageDebug } from "./GarageDebug";
 // import { LightPointer } from "../lights/LightPointer";
 // import { NeonPivot } from "../lights/NeonPivot";
-import { createCeilingTune, lightFadeSeconds, roomPosition } from "./garageTune";
+import { createCeilingTune, roomPosition } from "./garageTune";
 import { applyNeonRig, attachNeonLights } from "../lights/neonLights";
 import { applyCeilingLampFace } from "shared/scene/lights/ceilingLampFace";
+import { getGarageLightLevel } from "shared/scene/lights/sceneLightMaster";
 import { patchEnvProjection } from "../environment/envProjection";
 import { applySpotRig, attachSpotLights } from "../lights/spotLights";
 
@@ -21,7 +21,7 @@ const draco = "/draco/";
 // Only the environment lights the room; these rigs are kept for debugging.
 const directLightLevel = 0;
 
-export function GarageRoom({ lightsOn, floorContent }: { lightsOn: boolean; floorContent?: ReactNode }) {
+export function GarageRoom({ floorContent }: { floorContent?: ReactNode }) {
   const scene = useThree((state) => state.scene);
   const gltf = useGLTF(garageUrl, draco);
   const ceiling = useMemo(() => createCeilingTune(), []);
@@ -33,8 +33,6 @@ export function GarageRoom({ lightsOn, floorContent }: { lightsOn: boolean; floo
     const floor = prepareFloor(root);
     return { root, spots, lampFace, neons, floor };
   }, [gltf.scene]);
-
-  const master = useRef(lightsOn ? 1 : 0);
 
   useLayoutEffect(() => {
     patchEnvProjection(built.root);
@@ -63,11 +61,9 @@ export function GarageRoom({ lightsOn, floorContent }: { lightsOn: boolean; floo
     };
   }, [built.spots, scene]);
 
-  useFrame((_, delta) => {
-    const destination = lightsOn ? 1 : 0;
-    const step = delta / lightFadeSeconds;
-    master.current += MathUtils.clamp(destination - master.current, -step, step);
-    applyCeilingLampFace(built.lampFace, ceiling.followSwitch ? master.current : 1, ceiling.led);
+  useFrame(() => {
+    const level = getGarageLightLevel();
+    applyCeilingLampFace(built.lampFace, ceiling.followSwitch ? level : 1, ceiling.led);
 
     built.spots.forEach((spot) => {
       applySpotRig(spot, directLightLevel);

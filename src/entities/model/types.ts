@@ -70,7 +70,7 @@ export type HeadlightBeamConfig = {
 
 export type HeadlightsConfig = {
   beams: HeadlightBeamConfig[];
-  /** Материалы фар/стопов: emissive гасится при lightsOn, горит в тёмном режиме. */
+  /** Материалы фар/стопов: emissive горит при низком уровне света гаража. */
   lampMaterials?: string[];
 };
 
