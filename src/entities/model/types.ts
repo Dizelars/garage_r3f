@@ -48,6 +48,32 @@ export type InterestPoint = {
   camera?: CameraShot;
 };
 
+export type HeadlightBeamConfig = {
+  position: Vec3;
+  /** Локальный оффсет прицела относительно фары (куда бьёт луч). */
+  target: Vec3;
+  rotation?: Vec3;
+  scale?: number;
+  /** Радиус volumetric-конуса у источника (под размер стекла фары). */
+  radiusTop?: number;
+  /** Радиус volumetric-конуса у дальнего конца. */
+  radiusBottom?: number;
+  angle?: number;
+  penumbra?: number;
+  intensity?: number;
+  distance?: number;
+  opacity?: number;
+  attenuation?: number;
+  anglePower?: number;
+  color?: string;
+};
+
+export type HeadlightsConfig = {
+  beams: HeadlightBeamConfig[];
+  /** Материалы фар/стопов: emissive гасится при lightsOn, горит в тёмном режиме. */
+  lampMaterials?: string[];
+};
+
 export type SceneConfig = {
   modelUrl: string;
   draco: string;
@@ -68,6 +94,7 @@ export type SceneConfig = {
   reflection: ReflectionConfig | null;
   animated?: boolean;
   interestPoints?: InterestPoint[];
+  headlights?: HeadlightsConfig;
 };
 
 export type OutfitItem = {

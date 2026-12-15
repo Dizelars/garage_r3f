@@ -10,11 +10,14 @@ import { PointPlacer } from "../points/PointPlacer";
 import { visibleInterestPoints, type PlacedPoint, type PointHover, type Vec3 } from "../points/pointDraft";
 import { collectStrobeFrames, showStrobeFrame } from "./strobeFrames";
 import { patchEnvProjection } from "../environment/envProjection";
+import { VehicleHeadlights } from "./VehicleHeadlights";
+import { VehicleLampEmissive } from "./VehicleLampEmissive";
 
 const strobeStepSeconds = 0.18;
 
 type VehicleModelProps = {
   config: SceneConfig;
+  lightsOn: boolean;
   animationPlaying: boolean;
   showInterestPoints: boolean;
   placing: boolean;
@@ -57,6 +60,7 @@ function ClipPlayer({
 
 export function VehicleModel({
   config,
+  lightsOn,
   animationPlaying,
   showInterestPoints,
   placing,
@@ -158,6 +162,16 @@ export function VehicleModel({
         >
           {points && points.length > 0 ? <InterestPoints points={points} occluder={model} /> : null}
         </PointPlacer>
+        {config.headlights ? (
+          <VehicleHeadlights lightsOn={lightsOn} headlights={config.headlights} />
+        ) : null}
+        {config.headlights?.lampMaterials ? (
+          <VehicleLampEmissive
+            model={model}
+            materialNames={config.headlights.lampMaterials}
+            lightsOn={lightsOn}
+          />
+        ) : null}
       </e.group>
       {/* {import.meta.env.DEV ? <VehicleDebug getObject={() => vehicleRef.current} /> : null} */}
     </>
