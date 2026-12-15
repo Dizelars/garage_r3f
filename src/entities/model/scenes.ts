@@ -24,7 +24,7 @@ const garageSky = {
   skyHeight: 2.5,
   skyRadius: 20,
   skyResolution: 17,
-  environmentIntensity: 1,
+  environmentIntensity: 0.85,
   toneMappingExposure: 1.4,
   bloomEnabled: true,
   glow: 0.01,

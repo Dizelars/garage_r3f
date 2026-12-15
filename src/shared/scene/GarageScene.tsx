@@ -20,7 +20,7 @@ import { ParkingOutline } from "./garage/ParkingOutline";
 import { VideoScreen } from "./garage/VideoScreen";
 import { VideoScreenDebug } from "./garage/VideoScreenDebug";
 import { GarageTools } from "./garage/tools/Tools";
-import { SceneEnvironment } from "./environment/SceneEnvironment";
+import { envIntensityMax, envIntensityMin, SceneEnvironment } from "./environment/SceneEnvironment";
 import { VehicleModel } from "./vehicle/VehicleModel";
 // import { PointPlacerPanel } from "./points/PointPlacer";
 import { CameraRig } from "./camera/CameraRig";
@@ -199,7 +199,10 @@ export function GarageScene({
         onCreated={({ gl, scene }) => {
           gl.toneMappingExposure = config.toneMappingExposure;
           gl.shadowMap.enabled = false;
-          scene.environmentIntensity = config.environmentIntensity;
+          scene.environmentIntensity = Math.min(
+            envIntensityMax,
+            Math.max(envIntensityMin, config.environmentIntensity),
+          );
         }}
       >
         <SheetProvider sheet={getCameraSheet()}>
@@ -228,7 +231,7 @@ export function GarageScene({
               floorContent={config.floor?.parkingOutline ? (
                 <group position={[config.modelPosition[0], 0, config.modelPosition[2]]}>
                   <Suspense fallback={null}>
-                    <ParkingOutline {...config.floor.parkingOutline} />
+                    <ParkingOutline {...config.floor.parkingOutline} lightsOn={lightsOn} />
                   </Suspense>
                 </group>
               ) : null}
@@ -275,11 +278,11 @@ export function GarageScene({
       />
       {/* {import.meta.env.DEV ? <ScenePerfPanel /> : null} */}
       {/* {import.meta.env.DEV ? <SceneTriangleWindow /> : null} */}
-      {/* {import.meta.env.DEV ? (
-      <Leva
-        titleBar={{ title: "Сцена", drag: true, filter: true }}
-      />
-    ) : null} */}
+      {import.meta.env.DEV ? (
+        <Leva
+          titleBar={{ title: "Сцена", drag: true, filter: true }}
+        />
+      ) : null}
       {/* {import.meta.env.DEV ? (
       <PointPlacerPanel
         active={placingActive}
