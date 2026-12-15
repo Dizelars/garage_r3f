@@ -1,0 +1,656 @@
+{
+  "sheetsById": {
+    "Scene": {
+      "staticOverrides": {
+        "byObject": {
+          "vehicle": {
+            "position": {
+              "y": 0.0007747782541822623,
+              "x": 0,
+              "z": 0
+            }
+          },
+          "camera": {
+            "posZ": 2.4800000000000004,
+            "posY": 0.9600000000000009,
+            "position": {
+              "x": 1.049,
+              "y": 0.961,
+              "z": 8.769174303295099
+            },
+            "rotation": {
+              "x": 2.487061182371546,
+              "y": 1.1553803727591223,
+              "z": -2.4695170774941326
+            }
+          },
+          "cameraTarget": {
+            "position": {
+              "x": 0,
+              "y": 1,
+              "z": 0
+            }
+          }
+        }
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 18.4,
+        "type": "PositionalSequence",
+        "tracksByObject": {
+          "vehicle": {
+            "trackData": {},
+            "trackIdByPropPath": {}
+          },
+          "environment": {
+            "trackData": {
+              "sHa4wnINbP": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "environment:[\"intensity\"]",
+                "keyframes": [
+                  {
+                    "id": "Dqc1OKQMFm",
+                    "position": 1.167,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  },
+                  {
+                    "id": "hCOd9h-RSR",
+                    "position": 10,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.8
+                  }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"intensity\"]": "sHa4wnINbP"
+            }
+          },
+          "camera": {
+            "trackData": {
+              "KAf8unzu_X": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "camera:[\"position\",\"x\"]",
+                "keyframes": [
+                  {
+                    "id": "nQwSqnoPle",
+                    "position": 0,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  },
+                  {
+                    "id": "sKgvGI0KLV",
+                    "position": 4,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.8353641938118832
+                  },
+                  {
+                    "id": "kTYDj_S7ax",
+                    "position": 6.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.2741691601107639
+                  },
+                  {
+                    "id": "2nwwx8R3fL",
+                    "position": 9.033,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.4779490289086741
+                  },
+                  {
+                    "id": "OgyN4_I6W4",
+                    "position": 12,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -1.3102729284106285
+                  },
+                  {
+                    "id": "u8BDuvLcMl",
+                    "position": 16,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -1.1816689674583711
+                  },
+                  {
+                    "id": "LUYgiUWQFX",
+                    "position": 18,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.0224694426831344
+                  }
+                ]
+              },
+              "Qy5ddMGQMs": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "camera:[\"position\",\"y\"]",
+                "keyframes": [
+                  {
+                    "id": "VDywEdyEE1",
+                    "position": 0,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1
+                  },
+                  {
+                    "id": "2Q0MTxvpTX",
+                    "position": 4,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.2351401274341336
+                  },
+                  {
+                    "id": "I6jQwYzm2q",
+                    "position": 6.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.358655902300449
+                  },
+                  {
+                    "id": "T3cNs6jjJO",
+                    "position": 9.033,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.2282495681390861
+                  },
+                  {
+                    "id": "ia21usJfDX",
+                    "position": 12,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.2282495681390861
+                  },
+                  {
+                    "id": "zh2JWUJs4k",
+                    "position": 16,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.9131735120740667
+                  },
+                  {
+                    "id": "b6_uOHzvwV",
+                    "position": 18,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.9900781619756014
+                  }
+                ]
+              },
+              "k9DKoeaab1": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "camera:[\"position\",\"z\"]",
+                "keyframes": [
+                  {
+                    "id": "2kM3YKPXkH",
+                    "position": 0,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 16.386937683119086
+                  },
+                  {
+                    "id": "PHPapuAPoJ",
+                    "position": 4,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -1.2505745488654503
+                  },
+                  {
+                    "id": "zSnX611oBU",
+                    "position": 6.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -4.419400426426747
+                  },
+                  {
+                    "id": "Rd9m2xbUR5",
+                    "position": 9.033,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -6.258980971814278
+                  },
+                  {
+                    "id": "xw9utEgSs0",
+                    "position": 12,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -1.4931908499495785
+                  },
+                  {
+                    "id": "N38NpdfuOl",
+                    "position": 16,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 3.6391340205201845
+                  },
+                  {
+                    "id": "kSqVS7pzWB",
+                    "position": 18,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 2.1213831650366064
+                  }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"position\",\"x\"]": "KAf8unzu_X",
+              "[\"position\",\"y\"]": "Qy5ddMGQMs",
+              "[\"position\",\"z\"]": "k9DKoeaab1"
+            }
+          },
+          "cameraTarget": {
+            "trackData": {
+              "E8wPUGOCuI": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "cameraTarget:[\"position\",\"x\"]",
+                "keyframes": [
+                  {
+                    "id": "oebM4b_Tcz",
+                    "position": 4,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 2.7856381113164197
+                  },
+                  {
+                    "id": "SLra5y6ZQT",
+                    "position": 6.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.1481861606622839
+                  },
+                  {
+                    "id": "JXgVI5rmNr",
+                    "position": 9.033,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -0.5869768364687975
+                  },
+                  {
+                    "id": "Q1HPXG9pFP",
+                    "position": 12,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -2.6691444716891284
+                  },
+                  {
+                    "id": "B6fWH2I9Ph",
+                    "position": 16,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  },
+                  {
+                    "id": "0SCWksSl0Y",
+                    "position": 18,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -2.4650483107215864e-17
+                  }
+                ]
+              },
+              "XO1RSJCxVY": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "cameraTarget:[\"position\",\"y\"]",
+                "keyframes": [
+                  {
+                    "id": "UYngJH_4SJ",
+                    "position": 4,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.012298921687983
+                  },
+                  {
+                    "id": "_j4Z79fCsE",
+                    "position": 6.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.3856178269189992
+                  },
+                  {
+                    "id": "f-aMn6NkwD",
+                    "position": 9.033,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.3159228469910775
+                  },
+                  {
+                    "id": "4HAYFLeks3",
+                    "position": 12,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 1.2006147624061048
+                  },
+                  {
+                    "id": "lzLeEUl2BW",
+                    "position": 16,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.2944288397590744
+                  },
+                  {
+                    "id": "Obzdz0JFeg",
+                    "position": 18,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.9174067859623115
+                  }
+                ]
+              },
+              "uCghLq0dOX": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "cameraTarget:[\"position\",\"z\"]",
+                "keyframes": [
+                  {
+                    "id": "bpyhjRivhq",
+                    "position": 4,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -1.7546917065624683
+                  },
+                  {
+                    "id": "sFdQ5vfN1R",
+                    "position": 6.5,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -6.024623975873882
+                  },
+                  {
+                    "id": "trcQOq-lkN",
+                    "position": 9.033,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -4.499578095005603
+                  },
+                  {
+                    "id": "Dt-sgoeCec",
+                    "position": 12,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": -0.42488853853014064
+                  },
+                  {
+                    "id": "bQJBmUGb6O",
+                    "position": 16,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0
+                  },
+                  {
+                    "id": "LwZqfX55ED",
+                    "position": 18,
+                    "connectedRight": true,
+                    "handles": [
+                      0.5,
+                      1,
+                      0.5,
+                      0
+                    ],
+                    "type": "bezier",
+                    "value": 0.2012864698979207
+                  }
+                ]
+              }
+            },
+            "trackIdByPropPath": {
+              "[\"position\",\"x\"]": "E8wPUGOCuI",
+              "[\"position\",\"y\"]": "XO1RSJCxVY",
+              "[\"position\",\"z\"]": "uCghLq0dOX"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": [
+    "CgMSusEt3gaqw_8j",
+    "C0siiPgpibPFSihR",
+    "mYZ59qpGNYwnvZfj",
+    "_O5BKxxbyTuXppmO"
+  ]
+}

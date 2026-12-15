@@ -8,6 +8,8 @@ import {
   LightOffIcon,
   LightOnIcon,
   PointsIcon,
+  SoundOffIcon,
+  SoundOnIcon,
 } from "./sceneControlIcons";
 
 type SceneControlsProps = {
@@ -21,6 +23,8 @@ type SceneControlsProps = {
   onAnimationToggle: () => void;
   lightsOn: boolean;
   onLightsToggle: () => void;
+  audioPlaying: boolean;
+  onAudioToggle: () => void;
   interiorAvailable: boolean;
   interiorOpen: boolean;
   interiorLabel: string;
@@ -40,6 +44,8 @@ export function SceneControls({
   onAnimationToggle,
   lightsOn,
   onLightsToggle,
+  audioPlaying,
+  onAudioToggle,
   interiorAvailable,
   interiorOpen,
   interiorLabel,
@@ -71,7 +77,7 @@ export function SceneControls({
       >
         <PointsIcon />
       </SceneControlButton>
-      
+
       <SceneControlButton
         label={lightsOn ? "Свет вкл" : "Свет выкл"}
         active={lightsOn}
@@ -79,6 +85,15 @@ export function SceneControls({
         onClick={onLightsToggle}
       >
         {lightsOn ? <LightOnIcon /> : <LightOffIcon />}
+      </SceneControlButton>
+
+      <SceneControlButton
+        label={audioPlaying ? "Звук вкл" : "Звук выкл"}
+        active={audioPlaying}
+        hidden={chromeHidden}
+        onClick={onAudioToggle}
+      >
+        {audioPlaying ? <SoundOnIcon /> : <SoundOffIcon />}
       </SceneControlButton>
 
       <SceneControlButton

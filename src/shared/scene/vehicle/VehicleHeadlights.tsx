@@ -6,7 +6,7 @@ import { Object3D, type SpotLight as SpotLightImpl, type Vector3Tuple } from "th
 import { MoveableItem } from "components/helpers/MoveableItem";
 import type { HeadlightBeamConfig, HeadlightsConfig, Vec3 } from "entities/model/types";
 import { copyJson, round } from "../debug/copyJson";
-import { lightFadeSeconds } from "../garage/garageTune";
+import { getHeadlightLevel } from "../lights/sceneLightMaster";
 
 const defaultAngle = 0.3;
 const defaultPenumbra = 0.3;
@@ -23,7 +23,6 @@ const defaultRotation: Vec3 = [0, 0, 0];
 const beamLabels = ["Левая", "Правая"] as const;
 
 type VehicleHeadlightsProps = {
-  lightsOn: boolean;
   headlights: HeadlightsConfig;
 };
 
@@ -151,41 +150,27 @@ function HeadlightBeam({
   );
 }
 
-function useHeadlightFade(lightsOn: boolean): number {
-  const fade = useRef(lightsOn ? 0 : 1);
-  const lightsOnRef = useRef(lightsOn);
-  lightsOnRef.current = lightsOn;
-  const [level, setLevel] = useState(fade.current);
+function useHeadlightLevel(): number {
+  const [level, setLevel] = useState(() => getHeadlightLevel());
 
-  useFrame((_, delta) => {
-    // Фары горят, когда гараж выключен.
-    const destination = lightsOnRef.current ? 0 : 1;
-    const distance = destination - fade.current;
-    if (distance === 0) {
-      return;
-    }
-    const step = delta / lightFadeSeconds;
-    fade.current = Math.abs(distance) <= step
-      ? destination
-      : fade.current + Math.sign(distance) * step;
-    setLevel(fade.current);
+  useFrame(() => {
+    const next = getHeadlightLevel();
+    setLevel((current) => (current === next ? current : next));
   });
 
   return level;
 }
 
 function VehicleHeadlightsView({
-  lightsOn,
   beams,
   optics,
   movable,
 }: {
-  lightsOn: boolean;
   beams: BeamTune[];
   optics: BeamOptics;
   movable: boolean;
 }): ReactElement {
-  const level = useHeadlightFade(lightsOn);
+  const level = useHeadlightLevel();
 
   return (
     <group>
@@ -203,7 +188,6 @@ function VehicleHeadlightsView({
 }
 
 function VehicleHeadlightsLive({
-  lightsOn,
   headlights,
 }: VehicleHeadlightsProps): ReactElement {
   const baseBeams = useMemo(
@@ -266,7 +250,6 @@ function VehicleHeadlightsLive({
 
   return (
     <VehicleHeadlightsView
-      lightsOn={lightsOn}
       beams={beams}
       optics={optics}
       movable
@@ -275,7 +258,6 @@ function VehicleHeadlightsLive({
 }
 
 export function VehicleHeadlights({
-  lightsOn,
   headlights,
 }: VehicleHeadlightsProps): ReactElement | null {
   if (headlights.beams.length === 0) {
@@ -283,7 +265,7 @@ export function VehicleHeadlights({
   }
 
   if (import.meta.env.DEV) {
-    return <VehicleHeadlightsLive lightsOn={lightsOn} headlights={headlights} />;
+    return <VehicleHeadlightsLive headlights={headlights} />;
   }
 
   const beams = headlights.beams.map(resolveBeam);
@@ -302,7 +284,6 @@ export function VehicleHeadlights({
 
   return (
     <VehicleHeadlightsView
-      lightsOn={lightsOn}
       beams={beams}
       optics={optics}
       movable={false}

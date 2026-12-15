@@ -24,7 +24,7 @@ const garageSky = {
   skyHeight: 2.5,
   skyRadius: 20,
   skyResolution: 17,
-  environmentIntensity: 0.85,
+  environmentIntensity: 0.8,
   toneMappingExposure: 1.4,
   bloomEnabled: true,
   glow: 0.01,
@@ -36,22 +36,38 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   moto: {
     ...garageSky,
     modelUrl: "models/moto/moto.gltf",
-    modelScale: 2.6,
-    modelPosition: [0.03, 0, 0],
+    modelScale: 1.1,
+    modelPosition: [0, 0, 0],
     modelRotationY: -3.14,
     skyHeight: 2,
     skyRadius: 14,
     minDistance: 3.5,
-    floor: floor(4, 8, [1.1, 1.1]),
+    floor: {
+      ...floor(6, 12, [0.5, 0.5]),
+      parkingOutline: {
+        width: 1.4,
+        height: 2.5,
+        text: "Мотопатруль",
+        color: "#f7a808",
+      },
+    },
   },
   velo: {
     ...garageSky,
     modelUrl: "models/velo/bicycle.gltf",
-    modelScale: 3,
+    modelScale: 1.4,
     modelPosition: [0, 0, 0],
     modelRotationY: 0,
     minDistance: 2.5,
-    floor: floor(4, 8, [1.1, 1.1]),
+    floor: {
+      ...floor(6, 12, [0.5, 0.5]),
+      parkingOutline: {
+        width: 1,
+        height: 2,
+        text: "Велопатруль",
+        color: "#f7a808",
+      },
+    },
     // interestPoints: [
     //   {
     //     id: "сases",
@@ -64,11 +80,19 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   bus: {
     ...garageSky,
     modelUrl: "models/bus/bus.gltf",
-    modelScale: 3,
+    modelScale: 2.5,
     modelPosition: [0, 0, 0],
     modelRotationY: 0,
     minDistance: 4.5,
-    floor: floor(4, 14, [0.5, 0.5]),
+    floor: {
+      ...floor(6, 12, [0.5, 0.5]),
+      parkingOutline: {
+        width: 2.5,
+        height: 6,
+        text: "Мобильный ситуационный центр",
+        color: "#f7a808",
+      },
+    },
     // interestPoints: [
     //   {
     //     id: "сamera_extension",
@@ -99,11 +123,19 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   moskvich: {
     ...garageSky,
     modelUrl: "models/moskvich/moskvich.gltf",
-    modelScale: 3,
+    modelScale: 1.4,
     modelPosition: [0, 0, 0],
     modelRotationY: 0,
     minDistance: 3.5,
-    floor: floor(6, 12, [1.1, 1.1]),
+    floor: {
+      ...floor(6, 12, [0.5, 0.5]),
+      parkingOutline: {
+        width: 1.4,
+        height: 2.5,
+        text: "Служба помощи",
+        color: "#f7a808",
+      },
+    },
   },
   pickup: {
     ...garageSky,
@@ -112,7 +144,7 @@ export const sceneConfigs: Record<string, SceneConfig> = {
     modelPosition: [0, 0, 0],
     modelRotationY: Math.PI,
     skyResolution: 32,
-    // minDistance: 2,
+    minDistance: 2,
     floor: {
       ...floor(6, 12, [0.5, 0.5]),
       parkingOutline: {
@@ -202,18 +234,26 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   kamaz: {
     ...garageSky,
     modelUrl: "models/kamaz/kamaz.gltf",
-    modelScale: 4,
-    modelPosition: [0.05, 0, 0.3],
+    modelScale: 2.5,
+    modelPosition: [0, 0, 0],
     modelRotationY: -0.02,
     toneMappingExposure: 2,
     minDistance: 3.5,
-    floor: floor(6, 14, [1.1, 1.1]),
+    floor: {
+      ...floor(6, 12, [0.5, 0.5]),
+      parkingOutline: {
+        width: 2,
+        height: 4,
+        text: "Дорожный патруль",
+        color: "#f7a808",
+      },
+    },
   },
   kater: {
     ...garageSky,
     modelUrl: "models/kater/kater.gltf",
     environment: "/environmentMaps/jpg/dok_kater.jpg",
-    modelScale: 3,
+    modelScale: 1,
     modelPosition: [0, -0.44, 0.18],
     modelRotationY: 0,
     metalness: 1.5,

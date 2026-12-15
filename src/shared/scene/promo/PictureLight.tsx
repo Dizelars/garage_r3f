@@ -1,5 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
-import { Color, MeshStandardMaterial, Object3D, type Vector3Tuple } from "three";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import {
+  Color,
+  MeshStandardMaterial,
+  Object3D,
+  type SpotLight,
+  type Vector3Tuple,
+} from "three";
+import { getGarageLightLevel } from "shared/scene/lights/sceneLightMaster";
 import { Strut } from "./components/Strut";
 import {
   lampAngle,
@@ -75,6 +83,7 @@ export function PictureLight({
   color?: string;
 }) {
   const [aimTarget] = useState(() => new Object3D());
+  const lightRef = useRef<SpotLight>(null);
   const layout = useMemo(() => getLampLayout(barLength, reach, rise), [barLength, reach, rise]);
   const bodyMaterial = useMemo(() => new MeshStandardMaterial({
     color: lampColor,
@@ -87,9 +96,14 @@ export function PictureLight({
     toneMapped: false,
   }), []);
 
-  useLayoutEffect(() => {
-    glowMaterial.emissiveIntensity = on ? glow : 0;
-  }, [glowMaterial, on, glow]);
+  useFrame(() => {
+    const level = (on ? 1 : 0) * getGarageLightLevel();
+    glowMaterial.emissiveIntensity = glow * level;
+    const light = lightRef.current;
+    if (light) {
+      light.intensity = intensity * level;
+    }
+  });
 
   useEffect(() => {
     return () => {
@@ -118,10 +132,11 @@ export function PictureLight({
       </mesh>
       <primitive object={aimTarget} position={aim} />
       <spotLight
+        ref={lightRef}
         position={[0, layout.lightY, reach]}
         target={aimTarget}
         color={color}
-        intensity={on ? intensity : 0}
+        intensity={0}
         angle={lampAngle}
         penumbra={lampPenumbra}
         decay={lampDecay}

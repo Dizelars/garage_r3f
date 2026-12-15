@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useAnimations, useGLTF } from "@react-three/drei";
-import { editable as e } from "@theatre/r3f";
+// import { editable as e } from "@theatre/r3f";
 import { LoopRepeat, Mesh, MeshStandardMaterial, type AnimationClip, type Group, type Object3D } from "three";
 import type { SceneConfig } from "entities/model/types";
 import { InterestPoints } from "../points/InterestPoints";
-import { VehicleDebug } from "./VehicleDebug";
+// import { VehicleDebug } from "./VehicleDebug";
 import { PointPlacer } from "../points/PointPlacer";
 import { visibleInterestPoints, type PlacedPoint, type PointHover, type Vec3 } from "../points/pointDraft";
 import { collectStrobeFrames, showStrobeFrame } from "./strobeFrames";
@@ -17,7 +17,6 @@ const strobeStepSeconds = 0.18;
 
 type VehicleModelProps = {
   config: SceneConfig;
-  lightsOn: boolean;
   animationPlaying: boolean;
   showInterestPoints: boolean;
   placing: boolean;
@@ -60,7 +59,6 @@ function ClipPlayer({
 
 export function VehicleModel({
   config,
-  lightsOn,
   animationPlaying,
   showInterestPoints,
   placing,
@@ -144,9 +142,8 @@ export function VehicleModel({
       {config.animated && gltf.animations.length > 0 ? (
         <ClipPlayer clips={gltf.animations} root={model} playing={animationPlaying} />
       ) : null}
-      <e.group
+      <group
         ref={vehicleRef}
-        theatreKey="vehicle"
         position={config.modelPosition}
         rotation-y={config.modelRotationY}
         scale={config.modelScale}
@@ -163,16 +160,15 @@ export function VehicleModel({
           {points && points.length > 0 ? <InterestPoints points={points} occluder={model} /> : null}
         </PointPlacer>
         {config.headlights ? (
-          <VehicleHeadlights lightsOn={lightsOn} headlights={config.headlights} />
+          <VehicleHeadlights headlights={config.headlights} />
         ) : null}
         {config.headlights?.lampMaterials ? (
           <VehicleLampEmissive
             model={model}
             materialNames={config.headlights.lampMaterials}
-            lightsOn={lightsOn}
           />
         ) : null}
-      </e.group>
+      </group>
       {/* {import.meta.env.DEV ? <VehicleDebug getObject={() => vehicleRef.current} /> : null} */}
     </>
   );
