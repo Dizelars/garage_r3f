@@ -52,4 +52,20 @@ export const garageTools: readonly GarageToolPlace[] = [
     rotation: [0, -Math.PI / 2, 0],
     scale: 0.6,
   },
+  {
+    id: "low_poly_sofa",
+    label: "Sofa",
+    url: toolUrl("low_poly_sofa"),
+    position: [-2.143, 0.477, 2.61],
+    rotation: [0, 0.689911, 0],
+    scale: 0.8,
+  },
+  {
+    id: "metal_and_glass_coffee_table",
+    label: "CoffeeTable",
+    url: toolUrl("metal_and_glass_coffee_table"),
+    position: [-1.71, 0.175, 2.264],
+    rotation: [0, -0.874707, 0],
+    scale: 0.0003,
+  },
 ];

@@ -1,8 +1,6 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
-import { useCurrentSheet } from "@theatre/r3f";
-import { types } from "@theatre/core";
 import { button, useControls } from "leva";
 import type { SceneConfig } from "entities/model/types";
 import { lightFadeSeconds } from "shared/scene/garage/garageTune";
@@ -11,6 +9,8 @@ import { setEnvProjection } from "./envProjection";
 
 const environmentYaw: [number, number, number] = [0, Math.PI / 2, 0];
 const groundScale = 50;
+export const envIntensityMin = 0.1;
+export const envIntensityMax = 0.85;
 
 type GroundTune = {
   files: string;
@@ -21,31 +21,27 @@ type GroundTune = {
   baseIntensity: number;
 };
 
+function clampEnvIntensity(value: number) {
+  return Math.min(envIntensityMax, Math.max(envIntensityMin, value));
+}
+
+// fade 0 → min (свет выкл), fade 1 → base (свет вкл). В ноль не уходим.
+function resolveEnvIntensity(base: number, fade: number) {
+  const capped = clampEnvIntensity(base);
+  return envIntensityMin + (capped - envIntensityMin) * fade;
+}
+
 function EnvironmentIntensity({ lightsOn, base }: { lightsOn: boolean; base: number }) {
   const scene = useThree((state) => state.scene);
-  const sheet = useCurrentSheet();
   // fade — множитель кнопки света (0..1), анимируется линейно.
-  // theatreValue — значение из theatre, применяется напрямую, без своей интерполяции.
   const fade = useRef(lightsOn ? 1 : 0);
-  const theatreValue = useRef(base);
+  const intensity = useRef(clampEnvIntensity(base));
+  intensity.current = clampEnvIntensity(base);
   const lightsOnRef = useRef(lightsOn);
   lightsOnRef.current = lightsOn;
 
-  useEffect(() => {
-    if (!sheet) {
-      return;
-    }
-    const object = sheet.object("environment", {
-      intensity: types.number(base, { range: [0, 4] }),
-    });
-    return object.onValuesChange((values) => {
-      theatreValue.current = Math.max(values.intensity, 0);
-      scene.environmentIntensity = theatreValue.current * fade.current;
-    });
-  }, [sheet, base, scene]);
-
   useLayoutEffect(() => {
-    scene.environmentIntensity = theatreValue.current * fade.current;
+    scene.environmentIntensity = resolveEnvIntensity(intensity.current, fade.current);
   });
 
   useFrame((_, delta) => {
@@ -58,7 +54,7 @@ function EnvironmentIntensity({ lightsOn, base }: { lightsOn: boolean; base: num
     fade.current = Math.abs(distance) <= step
       ? destination
       : fade.current + Math.sign(distance) * step;
-    scene.environmentIntensity = theatreValue.current * fade.current;
+    scene.environmentIntensity = resolveEnvIntensity(intensity.current, fade.current);
   });
 
   return null;
@@ -82,15 +78,22 @@ function SceneEnvironmentView({ files, height, radius, scale, lightsOn, baseInte
 }
 
 function SceneEnvironmentDebug({ config, lightsOn }: { config: SceneConfig; lightsOn: boolean }) {
-  const { высота, радиус, масштаб } = useControls("Окружение", {
+  const { высота, радиус, масштаб, интенсивность } = useControls("Окружение", {
     высота: { value: config.skyHeight, min: 0.1, max: 80, step: 0.1 },
     радиус: { value: config.skyRadius, min: 1, max: 400, step: 0.5 },
     масштаб: { value: groundScale, min: 10, max: 1000, step: 1 },
+    интенсивность: {
+      value: clampEnvIntensity(config.environmentIntensity),
+      min: envIntensityMin,
+      max: envIntensityMax,
+      step: 0.01,
+    },
     копировать: button((get) => {
       copyJson("окружение", {
         skyHeight: round(get("Окружение.высота")),
         skyRadius: round(get("Окружение.радиус")),
         scale: round(get("Окружение.масштаб")),
+        environmentIntensity: round(get("Окружение.интенсивность")),
       });
     }),
   }, { collapsed: true });
@@ -102,7 +105,29 @@ function SceneEnvironmentDebug({ config, lightsOn }: { config: SceneConfig; ligh
       radius={радиус}
       scale={масштаб}
       lightsOn={lightsOn}
-      baseIntensity={config.environmentIntensity}
+      baseIntensity={интенсивность}
+    />
+  );
+}
+
+function SceneEnvironmentLive({ config, lightsOn }: { config: SceneConfig; lightsOn: boolean }) {
+  const { интенсивность } = useControls("Окружение", {
+    интенсивность: {
+      value: clampEnvIntensity(config.environmentIntensity),
+      min: envIntensityMin,
+      max: envIntensityMax,
+      step: 0.01,
+    },
+  }, { collapsed: true });
+
+  return (
+    <SceneEnvironmentView
+      files={config.environment}
+      height={config.skyHeight}
+      radius={config.skyRadius}
+      scale={groundScale}
+      lightsOn={lightsOn}
+      baseIntensity={интенсивность}
     />
   );
 }
@@ -112,6 +137,10 @@ export function SceneEnvironment({ config, lightsOn }: { config: SceneConfig; li
   //   return <SceneEnvironmentDebug key={config.modelUrl} config={config} lightsOn={lightsOn} />;
   // }
 
+  if (import.meta.env.DEV) {
+    return <SceneEnvironmentLive key={config.modelUrl} config={config} lightsOn={lightsOn} />;
+  }
+
   return (
     <SceneEnvironmentView
       files={config.environment}
@@ -119,7 +148,7 @@ export function SceneEnvironment({ config, lightsOn }: { config: SceneConfig; li
       radius={config.skyRadius}
       scale={groundScale}
       lightsOn={lightsOn}
-      baseIntensity={config.environmentIntensity}
+      baseIntensity={clampEnvIntensity(config.environmentIntensity)}
     />
   );
 }
