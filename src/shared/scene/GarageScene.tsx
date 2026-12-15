@@ -22,16 +22,16 @@ import { VideoScreenDebug } from "./garage/VideoScreenDebug";
 import { GarageTools } from "./garage/tools/Tools";
 import { envIntensityMax, envIntensityMin, SceneEnvironment } from "./environment/SceneEnvironment";
 import { VehicleModel } from "./vehicle/VehicleModel";
-// import { PointPlacerPanel } from "./points/PointPlacer";
+import { PointPlacerPanel } from "./points/PointPlacer";
 import { CameraRig } from "./camera/CameraRig";
-// import { CameraDebug } from "./camera/CameraDebug";
+import { CameraDebug } from "./camera/CameraDebug";
 import { TheatreCameraRig } from "./camera/TheatreCameraRig";
 import { LockedControlsUpdate } from "./camera/LockedControlsUpdate";
 import { sceneControls } from "./camera/sceneControls";
 import { IntroSequence } from "./intro/IntroSequence";
 import type { IntroPhase } from "./intro/introPlayback";
 import { SceneLoadingReporter } from "./loading/SceneLoadingReporter";
-// import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
+import { ScenePerfPanel, ScenePerfProbe, SceneTriangleProbe, SceneTriangleWindow } from "./perf/ScenePerf";
 import { PromoFrame } from "./promo/PromoFrame";
 import { PromoFrameDebug } from "./promo/PromoFrameDebug";
 import { FluidDisplacementPoster } from "./promo/FluidDisplacementPoster";
@@ -46,9 +46,18 @@ import {
   type PointHover,
   type Vec3,
 } from "./points/pointDraft";
+import { LevaClosedFolders } from "./debug/LevaClosedFolders";
 // import { editable as e } from "@theatre/r3f";
 if (import.meta.env.DEV) {
-  import("./camera/theatreStudio");
+  void import("./camera/theatreStudio");
+}
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
 const ScenePromoFrame = import.meta.env.DEV ? PromoFrameDebug : PromoFrame;
@@ -74,6 +83,7 @@ type GarageSceneProps = {
   sceneScaled: boolean;
   animationPlaying: boolean;
   lightsOn: boolean;
+  pointsVisible: boolean;
   introPhase: IntroPhase;
   onIntroEnd: () => void;
 };
@@ -104,6 +114,7 @@ export function GarageScene({
   sceneScaled,
   animationPlaying,
   lightsOn,
+  pointsVisible,
   introPhase,
   onIntroEnd,
 }: GarageSceneProps) {
@@ -118,6 +129,8 @@ export function GarageScene({
   const [hover, setHover] = useState<PointHover | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [projectSelection, setProjectSelection] = useState<ProjectSelection | null>(null);
+  const [debugPanelsVisible, setDebugPanelsVisible] = useState(false);
+  const [levaCollapsed, setLevaCollapsed] = useState(true);
   const selectedPoster = promoProjects.find(({ info }) => info.id === projectSelection?.projectId);
   const loadedUrl = useRef(config.modelUrl);
   const placingActive = import.meta.env.DEV && placing && !interiorOpen;
@@ -145,6 +158,47 @@ export function GarageScene({
     }
     writePlacedPoints(config.modelUrl, drafts);
   }, [config.modelUrl, drafts]);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "h" && event.key !== "H") {
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+      }
+      if (isTypingTarget(event.target)) {
+        return;
+      }
+      event.preventDefault();
+      setDebugPanelsVisible((visible) => {
+        if (visible) {
+          setPlacing(false);
+          setHover(null);
+          setEditingKey(null);
+        } else {
+          setLevaCollapsed(true);
+        }
+        return !visible;
+      });
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) {
+      return;
+    }
+    void import("./camera/theatreStudio").then(({ setTheatreStudioVisible }) => {
+      setTheatreStudioVisible(debugPanelsVisible);
+    });
+  }, [debugPanelsVisible]);
 
   const placePoint = (point: PlacedPoint) => {
     setDrafts((current) => [...current, point]);
@@ -216,7 +270,7 @@ export function GarageScene({
           <LockedControlsUpdate />
           <ResponsiveDistance minDistance={config.minDistance ?? 0} />
           <CameraRig interactive={introDone && !interiorOpen} />
-          {/* {import.meta.env.DEV ? <CameraDebug /> : null} */}
+          {import.meta.env.DEV ? <CameraDebug /> : null}
           <TheatreCameraRig />
           <IntroSequence
             playing={introPhase === "playing"}
@@ -244,7 +298,7 @@ export function GarageScene({
               config={config}
               lightsOn={lightsOn}
               animationPlaying={animationPlaying}
-              showInterestPoints={introDone && !interiorOpen}
+              showInterestPoints={introDone && !interiorOpen && pointsVisible}
               placing={placingActive}
               drafts={drafts}
               editingKey={editingKey}
@@ -268,8 +322,8 @@ export function GarageScene({
           {config.bloomEnabled && config.glow > 0 ? (
             <Bloom glow={config.glow} />
           ) : null}
-          {/* {import.meta.env.DEV ? <ScenePerfProbe /> : null} */}
-          {/* {import.meta.env.DEV ? <SceneTriangleProbe /> : null} */}
+          {import.meta.env.DEV && debugPanelsVisible ? <ScenePerfProbe /> : null}
+          {import.meta.env.DEV && debugPanelsVisible ? <SceneTriangleProbe /> : null}
         </SheetProvider>
       </Canvas>
       <ProjectInfoPanel
@@ -277,31 +331,47 @@ export function GarageScene({
         onClose={projectSelection?.close ?? null}
         desktopPosterLeft={selectedPoster ? getDesktopPosterLeft(selectedPoster) : undefined}
       />
-      {/* {import.meta.env.DEV ? <ScenePerfPanel /> : null} */}
-      {/* {import.meta.env.DEV ? <SceneTriangleWindow /> : null} */}
       {import.meta.env.DEV ? (
-        <Leva
-          titleBar={{ title: "Сцена", drag: true, filter: true }}
-        />
+        <>
+          {/* Всегда в DOM: иначе useControls сам поднимает дефолтную открытую Leva. */}
+          <LevaClosedFolders />
+          <Leva
+            hidden={!debugPanelsVisible}
+            collapsed={{ collapsed: levaCollapsed, onChange: setLevaCollapsed }}
+            titleBar={{
+              title: "Сцена",
+              drag: true,
+              filter: true,
+              // Левее кнопок Theatre (bell / … / settings)
+              position: { x: -140, y: 0 },
+            }}
+          />
+          {debugPanelsVisible ? (
+            <>
+              <div className="scene-debug-stack">
+                <SceneTriangleWindow />
+                <ScenePerfPanel />
+              </div>
+              <PointPlacerPanel
+                active={placingActive}
+                label="Разметка"
+                hint="Короткий клик ставит точку. У раскрытой точки клик по модели заменяет координаты. Протяжка только крутит камеру."
+                points={drafts}
+                hover={hover}
+                onToggle={() => {
+                  setPlacing((value) => !value);
+                  setHover(null);
+                }}
+                onUpdate={updatePoint}
+                onRemove={removePoint}
+                onClear={() => setDrafts([])}
+                onEditingChange={setEditingKey}
+                onLoadCurrent={() => setDrafts(fromInterestPoints(config.interestPoints ?? []))}
+              />
+            </>
+          ) : null}
+        </>
       ) : null}
-      {/* {import.meta.env.DEV ? (
-      <PointPlacerPanel
-        active={placingActive}
-        label="Точки"
-        hint="Короткий клик ставит точку. У раскрытой точки клик по модели заменяет координаты. Протяжка только крутит камеру."
-        points={drafts}
-        hover={hover}
-        onToggle={() => {
-          setPlacing((value) => !value);
-          setHover(null);
-        }}
-        onUpdate={updatePoint}
-        onRemove={removePoint}
-        onClear={() => setDrafts([])}
-        onEditingChange={setEditingKey}
-        onLoadCurrent={() => setDrafts(fromInterestPoints(config.interestPoints ?? []))}
-      />
-    ) : null} */}
     </>
   );
 }

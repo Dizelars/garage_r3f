@@ -1,7 +1,7 @@
 import { MathUtils, Vector3, type Object3D, type PerspectiveCamera } from "three";
-import type { CameraControls } from "@react-three/drei";
 import type { CameraLock, CameraShot } from "entities/model/types";
 import { closestAzimuth } from "shared/scene/camera/azimuth";
+import { readCameraShot } from "shared/scene/camera/readCameraShot";
 import {
   canvasSurfaceZ,
   frameBorder,
@@ -12,6 +12,8 @@ import {
   posterPadding,
   type FrameSize,
 } from "../promoFrameConfig";
+
+export { readCameraShot };
 
 type ViewportSize = { width: number; height: number };
 
@@ -90,12 +92,5 @@ export function getPosterView(
       enableZoom: true,
       enablePan: false,
     },
-  };
-}
-
-export function readCameraShot(controls: CameraControls): CameraShot {
-  return {
-    position: controls.getPosition(new Vector3(), false).toArray(),
-    target: controls.getTarget(new Vector3(), false).toArray(),
   };
 }

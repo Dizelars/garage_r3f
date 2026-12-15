@@ -4,6 +4,11 @@ import r3fExtension from "@theatre/r3f/dist/extension";
 type Studio = {
   initialize: () => void;
   extend: (extension: unknown) => void;
+  ui: {
+    hide: () => void;
+    restore: () => void;
+    readonly isHidden: boolean;
+  };
   default?: Studio;
 };
 
@@ -21,3 +26,12 @@ const studio = unwrapStudio(studioModule as unknown as Studio);
 
 studio.extend(r3fExtension);
 studio.initialize();
+studio.ui.hide();
+
+export function setTheatreStudioVisible(visible: boolean): void {
+  if (visible) {
+    studio.ui.restore();
+    return;
+  }
+  studio.ui.hide();
+}

@@ -244,7 +244,7 @@ function VehicleHeadlightsLive({
         rightTarget: get("Фары.Общее.R цель (лок.)") as Vec3,
       });
     }),
-  }, { collapsed: false });
+  }, { collapsed: true });
 
   const optics = useMemo((): BeamOptics => ({
     intensity: values["интенсивность"],

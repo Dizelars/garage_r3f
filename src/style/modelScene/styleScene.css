@@ -12,58 +12,6 @@
     outline: none;
 }
 
-.pulse_wrapper {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    right: 20px;
-    top: 20px;
-    z-index: 1;
-    background-color: black;
-    width: 68px;
-    height: 32px;
-    border-radius: 4px;
-    border: 1px solid white;
-    cursor: pointer;
-}
-
-.pulse_wrapper.hidden .pulse {
-    display: none;
-    animation: none;
-}
-
-.pulse_media {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-}
-
-.pulse_media svg {
-    display: none;
-}
-
-.pulse {
-    display: block;
-    position: absolute;
-    text-align: center;
-    border-radius: 8px;
-    background-color: white;
-    width: 88px;
-    height: 42px;
-    animation: move 1.5s linear infinite;
-}
-
-.pulse_wrapper.loading .pulse_img:first-child,
-.pulse_wrapper.loading .pulse {
-    display: none;
-}
-
-.pulse_wrapper.loading svg {
-    display: block;
-}
-
 html.a-fullscreen {
     bottom: 0;
     left: 0;

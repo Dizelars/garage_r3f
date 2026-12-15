@@ -42,7 +42,7 @@ export function useFloorControls(defaultRoughness: number, defaultMetalness: num
   const [marble, setMarble] = useControls(
     marblePath,
     () => getMaterialSchema(getMarbleDefaults(defaultRoughness, defaultMetalness)),
-    { render: (get) => get(surfacePath) === "marble", order: 1 },
+    { collapsed: true, render: (get) => get(surfacePath) === "marble", order: 1 },
     [defaultRoughness, defaultMetalness],
   );
   const [concrete, setConcrete] = useControls(concretePath, () => ({
@@ -53,7 +53,7 @@ export function useFloorControls(defaultRoughness: number, defaultMetalness: num
       offsetU: { label: "Смещение U", value: uvDefaults.offsetU, min: -1, max: 1, step: 0.01 },
       offsetV: { label: "Смещение V", value: uvDefaults.offsetV, min: -1, max: 1, step: 0.01 },
       rotation: { label: "Поворот, °", value: uvDefaults.rotation, min: -180, max: 180, step: 1 },
-    }),
+    }, { collapsed: true }),
     [mapsFolder]: folder({
       useRoughnessMap: { label: "Карта шероховатости", value: mapDefaults.useRoughnessMap },
       useMetalnessMap: { label: "Карта металличности", value: mapDefaults.useMetalnessMap },
@@ -72,7 +72,7 @@ export function useFloorControls(defaultRoughness: number, defaultMetalness: num
         render: (get: (path: string) => unknown) => get(`${concretePath}.${mapsFolder}.relief`) === "height",
       },
     }, { collapsed: true }),
-  }), { render: (get) => get(surfacePath) === "concrete", order: 1 });
+  }), { collapsed: true, render: (get) => get(surfacePath) === "concrete", order: 1 });
 
   const [{ surface }] = useControls(floorFolder, () => ({
     surface: {
@@ -100,7 +100,7 @@ export function useFloorControls(defaultRoughness: number, defaultMetalness: num
         } : {}),
       });
     }),
-  }), [defaultRoughness, defaultMetalness, setMarble, setConcrete]);
+  }), { collapsed: true }, [defaultRoughness, defaultMetalness, setMarble, setConcrete]);
 
   if (surface === "marble") {
     return { surface, settings: marble };

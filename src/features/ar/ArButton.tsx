@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import "@google/model-viewer";
+import { ArIcon, LoaderIcon } from "features/scene/sceneControlIcons";
 
 type ArButtonProps = {
   arSrc: string;
@@ -55,6 +57,10 @@ export function ArButton({ arSrc, qrSrc }: ArButtonProps) {
   };
 
   const handleClick = () => {
+    if (loading) {
+      return;
+    }
+
     setLoading(true);
     const viewer = viewerRef.current;
     if (viewer?.canActivateAR) {
@@ -73,80 +79,68 @@ export function ArButton({ arSrc, qrSrc }: ArButtonProps) {
     openPopup("qr");
   };
 
-  const buttonClass = ["pulse_wrapper", loading ? "loading" : "", hidden ? "hidden" : ""]
+  const buttonClass = [
+    "scene-controls__btn",
+    loading ? "is-loading" : "",
+    hidden ? "is-hidden" : "",
+  ]
     .filter(Boolean)
     .join(" ");
 
   return (
     <>
-      <div className={buttonClass} onClick={handleClick}>
-        <div className="pulse_media">
-          <img className="pulse_img" src="media/images/modelPage/AR/AR-cube.svg" alt="AR" />
-          <svg
-            version="1.1"
-            id="loader-1"
-            xmlns="http://www.w3.org/2000/svg"
-            x="0px"
-            y="0px"
-            width="24px"
-            height="24px"
-            viewBox="0 0 50 50"
+      <button
+        type="button"
+        className={buttonClass}
+        aria-label="Дополненная реальность"
+        title="AR"
+        onClick={handleClick}
+      >
+        <span className="scene-controls__icon">
+          {loading ? <LoaderIcon /> : <ArIcon />}
+        </span>
+      </button>
+
+      {createPortal(
+        <>
+          <div
+            className={popup === "qr" ? "qrCode-popup popup_design active" : "qrCode-popup popup_design"}
+            style={{ visibility: qrVisibility }}
           >
-            <path
-              fill="#fff"
-              d="M43.935,25.145c0-10.318-8.364-18.683-18.683-18.683c-10.318,0-18.683,8.365-18.683,18.683h4.068c0-8.071,6.543-14.615,14.615-14.615c8.072,0,14.615,6.543,14.615,14.615H43.935z"
-            >
-              <animateTransform
-                attributeType="xml"
-                attributeName="transform"
-                type="rotate"
-                from="0 25 25"
-                to="360 25 25"
-                dur="0.6s"
-                repeatCount="indefinite"
-              />
-            </path>
-          </svg>
-          <img className="pulse_img" src="media/images/modelPage/AR/AR.svg" alt="AR" />
-        </div>
-        <div className="pulse" />
-      </div>
+            <div className="qrCode-popup_wrapper popup_wrapper">
+              <p className="title">Дополненная реальность</p>
+              <img className="qr_code" src={qrSrc} alt="QR-код" />
+              <p className="description">Наведите камеру на&nbsp;QR-код.</p>
+              <div className="closeButton" onClick={closePopup}>Закрыть</div>
+            </div>
+          </div>
 
-      <div
-        className={popup === "qr" ? "qrCode-popup popup_design active" : "qrCode-popup popup_design"}
-        style={{ visibility: qrVisibility }}
-      >
-        <div className="qrCode-popup_wrapper popup_wrapper">
-          <p className="title">Дополненная реальность</p>
-          <img className="qr_code" src={qrSrc} alt="QR-код" />
-          <p className="description">Наведите камеру на&nbsp;QR-код.</p>
-          <div className="closeButton" onClick={closePopup}>Закрыть</div>
-        </div>
-      </div>
+          <div
+            className={popup === "support" ? "arSupport-popup popup_design active" : "arSupport-popup popup_design"}
+            style={{ visibility: supportVisibility }}
+          >
+            <div className="arSupport-popup_wrapper popup_wrapper">
+              <p className="title">Откройте страницу в&nbsp;браузере</p>
+              <p className="description">
+                В&nbsp;данный момент Telegram не&nbsp;поддерживает дополненную реальность. Откройте сайт в&nbsp;вашем браузере по&nbsp;умолчанию, чтобы перейти к&nbsp;просмотру модели в&nbsp;AR
+              </p>
+              <div className="closeButton" onClick={closePopup}>Закрыть</div>
+            </div>
+          </div>
 
-      <div
-        className={popup === "support" ? "arSupport-popup popup_design active" : "arSupport-popup popup_design"}
-        style={{ visibility: supportVisibility }}
-      >
-        <div className="arSupport-popup_wrapper popup_wrapper">
-          <p className="title">Откройте страницу в&nbsp;браузере</p>
-          <p className="description">
-            В&nbsp;данный момент Telegram не&nbsp;поддерживает дополненную реальность. Откройте сайт в&nbsp;вашем браузере по&nbsp;умолчанию, чтобы перейти к&nbsp;просмотру модели в&nbsp;AR
-          </p>
-          <div className="closeButton" onClick={closePopup}>Закрыть</div>
-        </div>
-      </div>
-
-      <model-viewer
-        ref={viewerRef}
-        id="pageWithModel"
-        className="google_viewer"
-        camera-controls
-        ar
-        ar-modes="scene-viewer webxr quick-look"
-        src={arSrc}
-        alt="AR 3D-model"
-      />
+          <model-viewer
+            ref={viewerRef}
+            id="pageWithModel"
+            className="google_viewer"
+            camera-controls
+            ar
+            ar-modes="scene-viewer webxr quick-look"
+            src={arSrc}
+            alt="AR 3D-model"
+          />
+        </>,
+        document.body,
+      )}
     </>
   );
 }
