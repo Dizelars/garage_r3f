@@ -242,6 +242,7 @@ export function GarageScene({
             <GarageTools />
             <VehicleModel
               config={config}
+              lightsOn={lightsOn}
               animationPlaying={animationPlaying}
               showInterestPoints={introDone && !interiorOpen}
               placing={placingActive}
