@@ -3,10 +3,22 @@ import { useGLTF } from "@react-three/drei";
 import { MoveableItem } from "components/helpers/MoveableItem";
 import { garageTools, type GarageToolPlace } from "./toolPlaces";
 import { ToolModel } from "./ToolModel";
+import { WeldingMachine } from "./WeldingMachine";
+
+function GarageToolModel({
+  tool,
+  interactive = true,
+}: {
+  tool: GarageToolPlace;
+  interactive?: boolean;
+}): ReactElement {
+  if (tool.id === "welding_machine") {
+    return <WeldingMachine interactive={interactive} />;
+  }
+  return <ToolModel url={tool.url} />;
+}
 
 function GarageTool({ tool }: { tool: GarageToolPlace }): ReactElement {
-  const model = <ToolModel url={tool.url} />;
-
   if (import.meta.env.DEV) {
     return (
       <MoveableItem
@@ -15,14 +27,14 @@ function GarageTool({ tool }: { tool: GarageToolPlace }): ReactElement {
         rotation={tool.rotation}
         scale={tool.scale}
       >
-        {model}
+        {(editing) => <GarageToolModel tool={tool} interactive={!editing} />}
       </MoveableItem>
     );
   }
 
   return (
     <group position={tool.position} rotation={tool.rotation} scale={tool.scale}>
-      {model}
+      <GarageToolModel tool={tool} />
     </group>
   );
 }
