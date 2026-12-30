@@ -11,10 +11,16 @@ import { ACESFilmicToneMapping } from "three";
 import type { ModelId } from "entities/model/pages";
 import type { SceneConfig } from "entities/model/types";
 import { ProjectInfoPanel } from "shared/ui/projectInfoPanel/ProjectInfoPanel";
-import { getCameraSettings } from "./camera/camera";
+import {
+  defaultEnablePan,
+  defaultMaxPolarAngle,
+  defaultMinPolarAngle,
+  getCameraSettings,
+} from "./camera/camera";
+import { applyCameraPan, sceneControls } from "./camera/sceneControls";
 import { getCameraSheet } from "./camera/theatreCamera";
 import { Bloom } from "./environment/Bloom";
-import { GroundMist } from "./environment/GroundMist";
+// import { GroundMist } from "./environment/GroundMist";
 // import { ConcreteFloor } from "./environment/ConcreteFloor";
 // import { DockReflection } from "./environment/DockReflection";
 import { GarageRoom } from "./garage/GarageRoom";
@@ -30,7 +36,6 @@ import { CameraRig } from "./camera/CameraRig";
 import { CameraDebug } from "./camera/CameraDebug";
 import { TheatreCameraRig } from "./camera/TheatreCameraRig";
 import { LockedControlsUpdate } from "./camera/LockedControlsUpdate";
-import { sceneControls } from "./camera/sceneControls";
 import { SceneLightDriver } from "./lights/SceneLightDriver";
 import { IntroSequence } from "./intro/IntroSequence";
 import type { IntroPhase } from "./intro/introPlayback";
@@ -86,7 +91,8 @@ type GarageSceneProps = {
   modelId: ModelId;
   interiorOpen: boolean;
   sceneScaled: boolean;
-  animationPlaying: boolean;
+  animationOpen: boolean;
+  beaconsOn: boolean;
   lightsOn: boolean;
   pointsVisible: boolean;
   introPhase: IntroPhase;
@@ -104,13 +110,14 @@ function ResponsiveDistance({ minDistance }: { minDistance: number }) {
     if (!controls) {
       return;
     }
-    // Ограничения дистанции временно сняты:
     controls.minDistance = minDistance;
     controls.maxDistance = getCameraSettings(width).maxDistance;
-    // controls.minDistance = 0;
-    // controls.maxDistance = Infinity;
-    controls.minPolarAngle = Math.PI / 5;
-    controls.maxPolarAngle = Math.PI / 2.05;
+    // В DEV обзор крутится из Leva «Камера.Обзор»; тут — прод-дефолт.
+    // if (!import.meta.env.DEV) {
+      controls.minPolarAngle = defaultMinPolarAngle;
+      controls.maxPolarAngle = defaultMaxPolarAngle;
+      applyCameraPan(controls, defaultEnablePan);
+    // }
   }, [controls, minDistance, width]);
 
   return null;
@@ -121,7 +128,8 @@ export function GarageScene({
   modelId,
   interiorOpen,
   sceneScaled,
-  animationPlaying,
+  animationOpen,
+  beaconsOn,
   lightsOn,
   pointsVisible,
   introPhase,
@@ -310,12 +318,13 @@ export function GarageScene({
               />
             </Suspense>
             <GarageTools />
-            <Suspense fallback={null}>
+            {/* <Suspense fallback={null}>
               <GroundMist />
-            </Suspense>
+            </Suspense> */}
             <VehicleModel
               config={config}
-              animationPlaying={animationPlaying}
+              animationOpen={animationOpen}
+              beaconsOn={beaconsOn}
               showInterestPoints={introDone && !interiorOpen && pointsVisible}
               placing={placingActive}
               drafts={drafts}

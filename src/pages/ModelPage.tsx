@@ -44,7 +44,8 @@ export function ModelPage({ page }: ModelPageProps) {
   const [interiorOpen, setInteriorOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [interiorLabel, setInteriorLabel] = useState(page.interior?.enterLabel ?? "");
-  const [animationPlaying, setAnimationPlaying] = useState(false);
+  const [animationOpen, setAnimationOpen] = useState(false);
+  const [beaconsOn, setBeaconsOn] = useState(false);
   const [lightsOn, setLightsOn] = useState(true);
   const [pointsVisible, setPointsVisible] = useState(false);
   const [introPhase, setIntroPhase] = useState<IntroPhase>("waiting");
@@ -59,7 +60,8 @@ export function ModelPage({ page }: ModelPageProps) {
     setActivePage(next);
     setInteriorOpen(false);
     setInteriorLabel(next.interior?.enterLabel ?? "");
-    setAnimationPlaying(false);
+    setAnimationOpen(false);
+    setBeaconsOn(false);
     setPointsVisible(false);
     const slide = next.gallery.findIndex((item) => item.active);
     setActiveSlide(slide < 0 ? 0 : slide);
@@ -211,8 +213,11 @@ export function ModelPage({ page }: ModelPageProps) {
         pointsVisible={pointsVisible}
         onPointsToggle={() => setPointsVisible((value) => !value)}
         animationAvailable={Boolean(activePage.scene.animated)}
-        animationPlaying={animationPlaying}
-        onAnimationToggle={() => setAnimationPlaying((value) => !value)}
+        animationOpen={animationOpen}
+        onAnimationToggle={() => setAnimationOpen((value) => !value)}
+        beaconsAvailable={Boolean(activePage.scene.beacons)}
+        beaconsOn={beaconsOn}
+        onBeaconsToggle={() => setBeaconsOn((value) => !value)}
         lightsOn={lightsOn}
         onLightsToggle={() => setLightsOn((value) => !value)}
         audioPlaying={audioPlaying}
@@ -231,7 +236,8 @@ export function ModelPage({ page }: ModelPageProps) {
             modelId={activePage.id as ModelId}
             interiorOpen={interiorOpen}
             sceneScaled={sceneScaled}
-            animationPlaying={animationPlaying && !interiorOpen}
+            animationOpen={animationOpen && !interiorOpen}
+            beaconsOn={beaconsOn && !interiorOpen}
             lightsOn={lightsOn}
             pointsVisible={pointsVisible}
             introPhase={introPhase}

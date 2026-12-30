@@ -2,9 +2,15 @@ import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
 import { button, levaStore, monitor, useControls } from "leva";
 import type { CameraControls } from "@react-three/drei";
-import { Vector3 } from "three";
-import { getCameraSettings } from "./camera";
-import { copyJson, formatVec, roundVec } from "../debug/copyJson";
+import { MathUtils, Vector3 } from "three";
+import {
+  defaultEnablePan,
+  defaultMaxPolarAngle,
+  defaultMinPolarAngle,
+  getCameraSettings,
+} from "./camera";
+import { applyCameraPan } from "./sceneControls";
+import { copyJson, formatVec, round, roundVec } from "../debug/copyJson";
 import { captureCameraPose, setTheatreCameraValues } from "./theatreCamera";
 
 type CameraPose = {
@@ -13,6 +19,8 @@ type CameraPose = {
 };
 
 type Vec3 = [number, number, number];
+
+const orbitFolder = "Камера.Обзор";
 
 function readVec(value: unknown): Vec3 | null {
   if (!Array.isArray(value) || value.length < 3) {
@@ -25,6 +33,60 @@ function readVec(value: unknown): Vec3 | null {
     return null;
   }
   return [x, y, z];
+}
+
+function CameraOrbitLimitsDebug() {
+  const controls = useThree((state) => state.controls) as CameraControls | null;
+
+  const {
+    pan,
+    "мин угол °": minPolarDeg,
+    "макс угол °": maxPolarDeg,
+  } = useControls(orbitFolder, {
+    pan: {
+      label: "Pan",
+      value: defaultEnablePan,
+      hint: "ПКМ / 2–3 пальца: сдвиг камеры",
+    },
+    "мин угол °": {
+      value: MathUtils.radToDeg(defaultMinPolarAngle),
+      min: 0,
+      max: 180,
+      step: 0.5,
+      hint: "0° = сверху, 90° = горизонт",
+    },
+    "макс угол °": {
+      value: MathUtils.radToDeg(defaultMaxPolarAngle),
+      min: 0,
+      max: 180,
+      step: 0.5,
+      hint: "90° = горизонт, 180° = снизу",
+    },
+    "копировать обзор": button((get) => {
+      const minDeg = Number(get(`${orbitFolder}.мин угол °`));
+      const maxDeg = Number(get(`${orbitFolder}.макс угол °`));
+      copyJson("камера.обзор", {
+        enablePan: Boolean(get(`${orbitFolder}.pan`)),
+        minPolarAngle: round(MathUtils.degToRad(minDeg)),
+        maxPolarAngle: round(MathUtils.degToRad(maxDeg)),
+        minPolarDeg: round(minDeg),
+        maxPolarDeg: round(maxDeg),
+      });
+    }),
+  }, { collapsed: true });
+
+  useEffect(() => {
+    if (!controls) {
+      return;
+    }
+    const minPolar = MathUtils.degToRad(minPolarDeg);
+    const maxPolar = MathUtils.degToRad(maxPolarDeg);
+    controls.minPolarAngle = Math.min(minPolar, maxPolar);
+    controls.maxPolarAngle = Math.max(minPolar, maxPolar);
+    applyCameraPan(controls, pan);
+  }, [controls, maxPolarDeg, minPolarDeg, pan]);
+
+  return null;
 }
 
 export function CameraDebug() {
@@ -112,5 +174,5 @@ export function CameraDebug() {
     return levaStore.useStore.subscribe(apply);
   }, [camera]);
 
-  return null;
+  return <CameraOrbitLimitsDebug />;
 }

@@ -3,6 +3,7 @@ import { SceneControlButton } from "./SceneControlButton";
 import {
   AnimationIcon,
   AnimationStopIcon,
+  BeaconsIcon,
   InteriorEnterIcon,
   InteriorExitIcon,
   LightOffIcon,
@@ -19,8 +20,11 @@ type SceneControlsProps = {
   pointsVisible: boolean;
   onPointsToggle: () => void;
   animationAvailable: boolean;
-  animationPlaying: boolean;
+  animationOpen: boolean;
   onAnimationToggle: () => void;
+  beaconsAvailable: boolean;
+  beaconsOn: boolean;
+  onBeaconsToggle: () => void;
   lightsOn: boolean;
   onLightsToggle: () => void;
   audioPlaying: boolean;
@@ -40,8 +44,11 @@ export function SceneControls({
   pointsVisible,
   onPointsToggle,
   animationAvailable,
-  animationPlaying,
+  animationOpen,
   onAnimationToggle,
+  beaconsAvailable,
+  beaconsOn,
+  onBeaconsToggle,
   lightsOn,
   onLightsToggle,
   audioPlaying,
@@ -97,12 +104,21 @@ export function SceneControls({
       </SceneControlButton>
 
       <SceneControlButton
-        label={animationPlaying ? "Стоп" : "Анимация"}
-        active={animationPlaying}
+        label={animationOpen ? "Закрыть" : "Открыть"}
+        active={animationOpen}
         hidden={sceneToolsHidden || !animationAvailable}
         onClick={onAnimationToggle}
       >
-        {animationPlaying ? <AnimationStopIcon /> : <AnimationIcon />}
+        {animationOpen ? <AnimationStopIcon /> : <AnimationIcon />}
+      </SceneControlButton>
+
+      <SceneControlButton
+        label={beaconsOn ? "Маячки вкл" : "Маячки"}
+        active={beaconsOn}
+        hidden={sceneToolsHidden || !beaconsAvailable}
+        onClick={onBeaconsToggle}
+      >
+        <BeaconsIcon />
       </SceneControlButton>
     </div>
   );

@@ -1,3 +1,8 @@
+/** 0 = сверху, Math.PI / 2 = горизонт, Math.PI = снизу. */
+export const defaultMinPolarAngle = Math.PI / 2.6;
+export const defaultMaxPolarAngle = Math.PI / 2;
+export const defaultEnablePan = false;
+
 export function getCameraSettings(width: number): {
   position: [number, number, number];
   maxDistance: number;

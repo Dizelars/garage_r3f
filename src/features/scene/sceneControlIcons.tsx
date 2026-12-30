@@ -31,6 +31,27 @@ export function AnimationStopIcon({ className }: IconProps) {
   );
 }
 
+export function BeaconsIcon({ className }: IconProps) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <rect x="4" y="10" width="16" height="3.5" rx="1.2" fill="currentColor" />
+      <path
+        d="M7 10V7.8M12 10V6.5M17 10V7.8"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M7 6.2 5.8 4.6M12 5 12 3.2M17 6.2l1.2-1.6"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        opacity="0.75"
+      />
+    </svg>
+  );
+}
+
 export function LightOnIcon({ className }: IconProps) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden>

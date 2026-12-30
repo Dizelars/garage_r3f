@@ -93,6 +93,8 @@ export type SceneConfig = {
   floor: FloorConfig | null;
   reflection: ReflectionConfig | null;
   animated?: boolean;
+  /** Клип «Amber beacons | double flash» — отдельная кнопка маячков. */
+  beacons?: boolean;
   interestPoints?: InterestPoint[];
   headlights?: HeadlightsConfig;
 };

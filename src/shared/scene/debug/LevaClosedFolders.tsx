@@ -15,6 +15,7 @@ export function LevaClosedFolders() {
       <ClosedFolder path="Гараж" />
       <ClosedFolder path="Гараж.Инструменты" />
       <ClosedFolder path="Гараж.Видеоэкран" />
+      <ClosedFolder path="Камера" />
       <ClosedFolder path="Окружение" />
       <ClosedFolder path="Пол" />
       <ClosedFolder path="Постеры" />

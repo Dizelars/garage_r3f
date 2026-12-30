@@ -139,7 +139,11 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   },
   pickup: {
     ...garageSky,
-    modelUrl: "models/pickup/untitled.gltf",
+    // modelUrl: "models/pickup/untitled.gltf",
+    // modelUrl: "models/pickup_anim/Pickup.gltf",
+    modelUrl: "models/pickup_anim_2/Pickup.gltf",
+    animated: true,
+    beacons: true,
     modelScale: 1.2,
     modelPosition: [0, 0, 0],
     modelRotationY: Math.PI,
@@ -197,7 +201,6 @@ export const sceneConfigs: Record<string, SceneConfig> = {
         },
       ],
     },
-    animated: false,
     interestPoints: [
       {
         id: "roof_screen",
