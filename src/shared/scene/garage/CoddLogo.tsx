@@ -7,7 +7,7 @@ import type { HandRig } from "../lights/LightPointer";
 import { attachHiddenRig } from "../lights/rigUserData";
 
 const coddLogoUrl = "models/codd_logo/MTCC.gltf";
-const draco = "/draco/";
+const draco = "draco/";
 const logoColor = "#67a843";
 const logoEmissive = 100;
 const logoScale = 0.72;

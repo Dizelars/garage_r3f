@@ -17,7 +17,7 @@ import { patchEnvProjection } from "../environment/envProjection";
 import { applySpotRig, attachSpotLights } from "../lights/spotLights";
 
 const garageUrl = "models/garage/gltf_new_texture/Garage_logo_glow_restored_floor.gltf";
-const draco = "/draco/";
+const draco = "draco/";
 // Only the environment lights the room; these rigs are kept for debugging.
 const directLightLevel = 0;
 

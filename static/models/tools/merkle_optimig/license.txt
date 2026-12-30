@@ -1,0 +1,11 @@
+Model Information:
+* title:	Merkle OptiMig
+* source:	https://sketchfab.com/3d-models/merkle-optimig-acbf985652e24736b4b0dd6e5b00dc82
+* author:	helsenmet (https://sketchfab.com/helsenmet)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Merkle OptiMig" (https://sketchfab.com/3d-models/merkle-optimig-acbf985652e24736b4b0dd6e5b00dc82) by helsenmet (https://sketchfab.com/helsenmet) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

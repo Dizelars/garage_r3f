@@ -1,8 +1,8 @@
 import type { FloorConfig, SceneConfig } from "entities/model/types";
 
-const draco = "/draco/";
-// const garage = "/environmentMaps/jpg/garage.jpg";
-const new_garage = "/environmentMaps/jpg/garage_logo_new.jpg";
+const draco = "draco/";
+// const garage = "environmentMaps/jpg/garage.jpg";
+const new_garage = "environmentMaps/jpg/garage_logo_new.jpg";
 
 function floor(
   tileMeters: number,
@@ -255,7 +255,7 @@ export const sceneConfigs: Record<string, SceneConfig> = {
   kater: {
     ...garageSky,
     modelUrl: "models/kater/kater.gltf",
-    environment: "/environmentMaps/jpg/dok_kater.jpg",
+    environment: "environmentMaps/jpg/dok_kater.jpg",
     modelScale: 1,
     modelPosition: [0, -0.44, 0.18],
     modelRotationY: 0,

@@ -25,6 +25,45 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Verify static assets
+        run: |
+          required=(
+            static/models/pickup_anim_2/Pickup.gltf
+            static/models/pickup_anim_2/Pickup.bin
+            static/models/garage/gltf_new_texture/Garage_logo_glow_restored_floor.gltf
+            static/models/moto/moto.gltf
+            static/models/velo/bicycle.gltf
+            static/models/bus/bus.gltf
+            static/models/kamaz/kamaz.gltf
+            static/models/kater/kater.gltf
+            static/models/moskvich/moskvich.gltf
+            static/models/codd_logo/MTCC.gltf
+            static/models/tools/engine_crane/scene.gltf
+            static/models/tools/low_poly_sofa/scene.gltf
+            static/models/tools/merkle_optimig/scene.gltf
+            static/models/tools/metal_and_glass_coffee_table/scene.gltf
+            static/models/tools/tool_chest/scene.gltf
+            static/models/tools/welding_machine/scene.gltf
+            static/models/tools/whiteboard_low_poly/scene.gltf
+            static/draco/gltf/draco_decoder.wasm
+            static/textures/beton/2K/Poliigon_ConcreteFloorPoured_7656_BaseColor.jpg
+            static/environmentMaps/jpg/garage_logo_new.jpg
+            static/environmentMaps/jpg/dok_kater.jpg
+          )
+
+          missing=0
+          for file in "${required[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "Missing: $file"
+              missing=1
+            fi
+          done
+
+          if [ "$missing" -ne 0 ]; then
+            echo "Static models, textures or draco decoder are missing from the repository."
+            exit 1
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -37,6 +76,31 @@ jobs:
         run: npm run build
         env:
           NODE_OPTIONS: --max-old-space-size=8192
+
+      - name: Verify build output
+        run: |
+          required=(
+            dist/pickup.html
+            dist/models/pickup_anim_2/Pickup.gltf
+            dist/models/pickup_anim_2/Pickup.bin
+            dist/models/garage/gltf_new_texture/Garage_logo_glow_restored_floor.gltf
+            dist/draco/gltf/draco_decoder.wasm
+            dist/textures/beton/2K/Poliigon_ConcreteFloorPoured_7656_BaseColor.jpg
+            dist/environmentMaps/jpg/garage_logo_new.jpg
+          )
+
+          missing=0
+          for file in "${required[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "Missing in dist: $file"
+              missing=1
+            fi
+          done
+
+          if [ "$missing" -ne 0 ]; then
+            echo "Vite did not copy required public assets into dist."
+            exit 1
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@v6

@@ -1,0 +1,53 @@
+# Blender 5.1.1 MTL File: 'ModernDarkGarage.blend'
+# www.blender.org
+
+newmtl Body
+Ns 634.087830
+Ka 1.000000 1.000000 1.000000
+Kd 0.040064 0.040064 0.040064
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+
+newmtl BodyLight
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.020958 0.020958 0.020958
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Ground
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd C:/Users/Sacha/Desktop/TikTok/Studio/Mustang/CGtrader/textures/Marble006_2K-PNG_Color.png
+map_Ns C:/Users/Sacha/Desktop/TikTok/Studio/Mustang/CGtrader/textures/Marble006_2K-PNG_Roughness.png
+map_Bump -bm 1.000000 C:/Users/Sacha/Desktop/TikTok/Studio/Mustang/CGtrader/textures/Marble006_2K-PNG_NormalGL.png
+
+newmtl Led
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 10.000000 10.000000 10.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Neon
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 47.000000 47.000000 47.000000
+Ni 1.500000
+d 1.000000
+illum 2

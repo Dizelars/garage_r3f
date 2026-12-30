@@ -1,0 +1,11 @@
+Model Information:
+* title:	WHITEBOARD LOW POLY
+* source:	https://sketchfab.com/3d-models/whiteboard-low-poly-bf83619252a8412c8c4f3334a3b812f1
+* author:	THEAPPXR (https://sketchfab.com/oobexr)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "WHITEBOARD LOW POLY" (https://sketchfab.com/3d-models/whiteboard-low-poly-bf83619252a8412c8c4f3334a3b812f1) by THEAPPXR (https://sketchfab.com/oobexr) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
